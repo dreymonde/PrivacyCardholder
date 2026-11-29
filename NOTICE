@@ -1,0 +1,35 @@
+Privacy Cardholder
+Copyright (C) 2026 Oleg Dreyman
+
+Privacy Cardholder is licensed under the GNU General Public License v3.0 only
+(GPL-3.0-only; see LICENSE), except for the material listed below.
+
+Card network logos
+
+The card network logos in IDWallet/Assets.xcassets/CardIssuerLogos are
+trademarks of their owners. They are not covered by the GNU General Public
+License, and the app uses them only to show the payment network of a card
+the user has stored.
+
+- American Express: American Express logo, from Wikimedia Commons,
+  File:American_Express_logo_(2018).svg, where it is marked as a public
+  domain text logo and a trademark of American Express.
+- Visa: Visa logo, from Wikimedia Commons,
+  File:Visa_Inc._logo_(2021–present).svg, where it is marked as a public
+  domain text logo and a trademark of Visa Inc.
+- Discover: Discover logo, from Wikimedia Commons,
+  File:Discover_Card_logo.svg, where it is marked as a public domain text
+  logo and a trademark of Discover Financial Services.
+- UnionPay: UnionPay logo, from Wikimedia Commons, File:UnionPay_logo.svg,
+  where it is marked as a public domain text logo and shape and a trademark
+  of UnionPay.
+- JCB: JCB Emblem, from JCB's downloadable logos
+  (https://www.jcbusa.com/media-downloads/), used in line with the JCB VI
+  Design Manual. A trademark of JCB Co., Ltd.
+
+The Mastercard circles are drawn by the app's code.
+
+Swift packages
+
+The Swift packages the app uses keep their own licences, reproduced in
+IDWallet/Licenses.

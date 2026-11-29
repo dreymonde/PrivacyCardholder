@@ -1,0 +1,27 @@
+{
+  "configurations" : [
+    {
+      "id" : "C336A3B7-90A6-4691-A05F-8EDF6D31EE1D",
+      "name" : "Configuration 1",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {},
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:IDWallet.xcodeproj",
+        "identifier" : "7C56F6002F9FEEB900ABD142",
+        "name" : "IDWalletTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:IDWallet.xcodeproj",
+        "identifier" : "7CB5A0082FC0000100ABD142",
+        "name" : "IDWalletSnapshotTests"
+      }
+    }
+  ],
+  "version" : 1
+}

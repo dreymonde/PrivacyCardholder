@@ -1,0 +1,792 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7C565EAC2FA509B600ABD142 /* VersionedCodable in Frameworks */ = {isa = PBXBuildFile; productRef = 7C565EAB2FA509B600ABD142 /* VersionedCodable */; };
+		7C565EC62FA7939000ABD142 /* SwiftNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = 7C565EC52FA7939000ABD142 /* SwiftNavigation */; };
+		7C565EC82FA7939000ABD142 /* SwiftUINavigation in Frameworks */ = {isa = PBXBuildFile; productRef = 7C565EC72FA7939000ABD142 /* SwiftUINavigation */; };
+		7C565ECA2FA7939000ABD142 /* UIKitNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = 7C565EC92FA7939000ABD142 /* UIKitNavigation */; };
+		7C5FD33A2FB3F735008D73F2 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = 7C5FD3392FB3F735008D73F2 /* SQLiteData */; };
+		7CB5A0012FC0000100ABD142 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 7CB5A00E2FC0000100ABD142 /* SnapshotTesting */; };
+		7CB5A0122FC0000100ABD142 /* DependenciesTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 7CB5A0142FC0000100ABD142 /* DependenciesTestSupport */; };
+		7CB5A0152FC0000100ABD142 /* DependenciesTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 7CB5A0162FC0000100ABD142 /* DependenciesTestSupport */; };
+		7CD40AEB2FA8D45D00EA535B /* Delegated in Frameworks */ = {isa = PBXBuildFile; productRef = 7CD40AEA2FA8D45D00EA535B /* Delegated */; };
+		7CD40AF62FA8FCA000EA535B /* Subviews in Frameworks */ = {isa = PBXBuildFile; productRef = 7CD40AF52FA8FCA000EA535B /* Subviews */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7C56F6022F9FEEB900ABD142 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7C56F5EC2F9FEEB700ABD142 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7C56F5F32F9FEEB700ABD142;
+			remoteInfo = IDWallet;
+		};
+		7CB5A0022FC0000100ABD142 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7C56F5EC2F9FEEB700ABD142 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7C56F5F32F9FEEB700ABD142;
+			remoteInfo = IDWallet;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		7C56F5F42F9FEEB700ABD142 /* IDWallet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IDWallet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C56F6012F9FEEB900ABD142 /* IDWalletTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IDWalletTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7CB5A0032FC0000100ABD142 /* IDWalletSnapshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IDWalletSnapshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7CB5A00F2FC0000100ABD142 /* All.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = All.xctestplan; sourceTree = "<group>"; };
+		7CB5A0102FC0000100ABD142 /* Logic.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Logic.xctestplan; sourceTree = "<group>"; };
+		7CB5A0112FC0000100ABD142 /* Snapshots.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Snapshots.xctestplan; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7C565EB62FA58CCC00ABD142 /* Exceptions for "IDWallet" folder in "IDWallet" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7C56F5F32F9FEEB700ABD142 /* IDWallet */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7C56F5F62F9FEEB700ABD142 /* IDWallet */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7C565EB62FA58CCC00ABD142 /* Exceptions for "IDWallet" folder in "IDWallet" target */,
+			);
+			path = IDWallet;
+			sourceTree = "<group>";
+		};
+		7C56F6042F9FEEB900ABD142 /* IDWalletTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = IDWalletTests;
+			sourceTree = "<group>";
+		};
+		7CB5A0042FC0000100ABD142 /* IDWalletSnapshotTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = IDWalletSnapshotTests;
+			sourceTree = "<group>";
+		};
+		7CB5A0172FC0000100ABD142 /* IDWalletTestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = IDWalletTestSupport;
+			sourceTree = "<group>";
+		};
+		7CD40AEC2FA8D46700EA535B /* Docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Docs;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7C56F5F12F9FEEB700ABD142 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C565EC82FA7939000ABD142 /* SwiftUINavigation in Frameworks */,
+				7C565EC62FA7939000ABD142 /* SwiftNavigation in Frameworks */,
+				7C5FD33A2FB3F735008D73F2 /* SQLiteData in Frameworks */,
+				7CD40AEB2FA8D45D00EA535B /* Delegated in Frameworks */,
+				7C565EAC2FA509B600ABD142 /* VersionedCodable in Frameworks */,
+				7CD40AF62FA8FCA000EA535B /* Subviews in Frameworks */,
+				7C565ECA2FA7939000ABD142 /* UIKitNavigation in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C56F5FE2F9FEEB900ABD142 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CB5A0152FC0000100ABD142 /* DependenciesTestSupport in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CB5A0052FC0000100ABD142 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CB5A0012FC0000100ABD142 /* SnapshotTesting in Frameworks */,
+				7CB5A0122FC0000100ABD142 /* DependenciesTestSupport in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7C565D0B2FA15D3F00ABD142 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7C56F5EB2F9FEEB700ABD142 = {
+			isa = PBXGroup;
+			children = (
+				7CD40AEC2FA8D46700EA535B /* Docs */,
+				7C56F5F62F9FEEB700ABD142 /* IDWallet */,
+				7C56F6042F9FEEB900ABD142 /* IDWalletTests */,
+				7CB5A00F2FC0000100ABD142 /* All.xctestplan */,
+				7CB5A0102FC0000100ABD142 /* Logic.xctestplan */,
+				7CB5A0112FC0000100ABD142 /* Snapshots.xctestplan */,
+				7CB5A0042FC0000100ABD142 /* IDWalletSnapshotTests */,
+				7CB5A0172FC0000100ABD142 /* IDWalletTestSupport */,
+				7C565D0B2FA15D3F00ABD142 /* Frameworks */,
+				7C56F5F52F9FEEB700ABD142 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7C56F5F52F9FEEB700ABD142 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7C56F5F42F9FEEB700ABD142 /* IDWallet.app */,
+				7C56F6012F9FEEB900ABD142 /* IDWalletTests.xctest */,
+				7CB5A0032FC0000100ABD142 /* IDWalletSnapshotTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7C56F5F32F9FEEB700ABD142 /* IDWallet */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C56F6152F9FEEB900ABD142 /* Build configuration list for PBXNativeTarget "IDWallet" */;
+			buildPhases = (
+				7C56F5F02F9FEEB700ABD142 /* Sources */,
+				7C56F5F12F9FEEB700ABD142 /* Frameworks */,
+				7C56F5F22F9FEEB700ABD142 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7C56F5F62F9FEEB700ABD142 /* IDWallet */,
+			);
+			name = IDWallet;
+			packageProductDependencies = (
+				7C565EAB2FA509B600ABD142 /* VersionedCodable */,
+				7C565EC52FA7939000ABD142 /* SwiftNavigation */,
+				7C565EC72FA7939000ABD142 /* SwiftUINavigation */,
+				7C565EC92FA7939000ABD142 /* UIKitNavigation */,
+				7CD40AEA2FA8D45D00EA535B /* Delegated */,
+				7CD40AF52FA8FCA000EA535B /* Subviews */,
+				7C5FD3392FB3F735008D73F2 /* SQLiteData */,
+			);
+			productName = IDWallet;
+			productReference = 7C56F5F42F9FEEB700ABD142 /* IDWallet.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7C56F6002F9FEEB900ABD142 /* IDWalletTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C56F6182F9FEEB900ABD142 /* Build configuration list for PBXNativeTarget "IDWalletTests" */;
+			buildPhases = (
+				7C56F5FD2F9FEEB900ABD142 /* Sources */,
+				7C56F5FE2F9FEEB900ABD142 /* Frameworks */,
+				7C56F5FF2F9FEEB900ABD142 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7C56F6032F9FEEB900ABD142 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7C56F6042F9FEEB900ABD142 /* IDWalletTests */,
+				7CB5A0172FC0000100ABD142 /* IDWalletTestSupport */,
+			);
+			name = IDWalletTests;
+			packageProductDependencies = (
+				7CB5A0162FC0000100ABD142 /* DependenciesTestSupport */,
+			);
+			productName = IDWalletTests;
+			productReference = 7C56F6012F9FEEB900ABD142 /* IDWalletTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7CB5A0082FC0000100ABD142 /* IDWalletSnapshotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7CB5A00C2FC0000100ABD142 /* Build configuration list for PBXNativeTarget "IDWalletSnapshotTests" */;
+			buildPhases = (
+				7CB5A0062FC0000100ABD142 /* Sources */,
+				7CB5A0052FC0000100ABD142 /* Frameworks */,
+				7CB5A0072FC0000100ABD142 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7CB5A0092FC0000100ABD142 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7CB5A0042FC0000100ABD142 /* IDWalletSnapshotTests */,
+				7CB5A0172FC0000100ABD142 /* IDWalletTestSupport */,
+			);
+			name = IDWalletSnapshotTests;
+			packageProductDependencies = (
+				7CB5A00E2FC0000100ABD142 /* SnapshotTesting */,
+				7CB5A0142FC0000100ABD142 /* DependenciesTestSupport */,
+			);
+			productName = IDWalletSnapshotTests;
+			productReference = 7CB5A0032FC0000100ABD142 /* IDWalletSnapshotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7C56F5EC2F9FEEB700ABD142 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2610;
+				LastUpgradeCheck = 2610;
+				TargetAttributes = {
+					7C56F5F32F9FEEB700ABD142 = {
+						CreatedOnToolsVersion = 26.1;
+					};
+					7C56F6002F9FEEB900ABD142 = {
+						CreatedOnToolsVersion = 26.1;
+						TestTargetID = 7C56F5F32F9FEEB700ABD142;
+					};
+					7CB5A0082FC0000100ABD142 = {
+						CreatedOnToolsVersion = 26.1;
+						TestTargetID = 7C56F5F32F9FEEB700ABD142;
+					};
+				};
+			};
+			buildConfigurationList = 7C56F5EF2F9FEEB700ABD142 /* Build configuration list for PBXProject "IDWallet" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 7C56F5EB2F9FEEB700ABD142;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7C565EAA2FA509B500ABD142 /* XCRemoteSwiftPackageReference "VersionedCodable" */,
+				7C565EC42FA7939000ABD142 /* XCRemoteSwiftPackageReference "swift-navigation" */,
+				7CD40AE92FA8D45D00EA535B /* XCRemoteSwiftPackageReference "Delegated" */,
+				7CD40AF42FA8FCA000EA535B /* XCRemoteSwiftPackageReference "Subviews" */,
+				7C5FD3382FB3F735008D73F2 /* XCRemoteSwiftPackageReference "sqlite-data" */,
+				7CB5A00D2FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				7CB5A0132FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-dependencies" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7C56F5F52F9FEEB700ABD142 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7C56F5F32F9FEEB700ABD142 /* IDWallet */,
+				7C56F6002F9FEEB900ABD142 /* IDWalletTests */,
+				7CB5A0082FC0000100ABD142 /* IDWalletSnapshotTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7C56F5F22F9FEEB700ABD142 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C56F5FF2F9FEEB900ABD142 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CB5A0072FC0000100ABD142 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7C56F5F02F9FEEB700ABD142 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C56F5FD2F9FEEB900ABD142 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CB5A0062FC0000100ABD142 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7C56F6032F9FEEB900ABD142 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7C56F5F32F9FEEB700ABD142 /* IDWallet */;
+			targetProxy = 7C56F6022F9FEEB900ABD142 /* PBXContainerItemProxy */;
+		};
+		7CB5A0092FC0000100ABD142 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7C56F5F32F9FEEB700ABD142 /* IDWallet */;
+			targetProxy = 7CB5A0022FC0000100ABD142 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		7C56F6132F9FEEB900ABD142 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		7C56F6142F9FEEB900ABD142 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7C56F6162F9FEEB900ABD142 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				ENABLE_PREVIEWS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"SQLITE_HAS_CODEC=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = IDWallet/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWallet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7C56F6172F9FEEB900ABD142 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				ENABLE_PREVIEWS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"SQLITE_HAS_CODEC=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = IDWallet/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWallet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7C56F6192F9FEEB900ABD142 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWalletTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IDWallet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IDWallet";
+			};
+			name = Debug;
+		};
+		7C56F61A2F9FEEB900ABD142 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWalletTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IDWallet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IDWallet";
+			};
+			name = Release;
+		};
+		7CB5A00A2FC0000100ABD142 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWalletSnapshotTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IDWallet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IDWallet";
+			};
+			name = Debug;
+		};
+		7CB5A00B2FC0000100ABD142 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				DEVELOPMENT_TEAM = 8E9Y56P64W;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olegdreyman.IDWalletSnapshotTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IDWallet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IDWallet";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7C56F5EF2F9FEEB700ABD142 /* Build configuration list for PBXProject "IDWallet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7C56F6132F9FEEB900ABD142 /* Debug */,
+				7C56F6142F9FEEB900ABD142 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7C56F6152F9FEEB900ABD142 /* Build configuration list for PBXNativeTarget "IDWallet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7C56F6162F9FEEB900ABD142 /* Debug */,
+				7C56F6172F9FEEB900ABD142 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7C56F6182F9FEEB900ABD142 /* Build configuration list for PBXNativeTarget "IDWalletTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7C56F6192F9FEEB900ABD142 /* Debug */,
+				7C56F61A2F9FEEB900ABD142 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7CB5A00C2FC0000100ABD142 /* Build configuration list for PBXNativeTarget "IDWalletSnapshotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7CB5A00A2FC0000100ABD142 /* Debug */,
+				7CB5A00B2FC0000100ABD142 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7C565EAA2FA509B500ABD142 /* XCRemoteSwiftPackageReference "VersionedCodable" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dreymonde/VersionedCodable";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+		7C565EC42FA7939000ABD142 /* XCRemoteSwiftPackageReference "swift-navigation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-navigation";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.8.0;
+			};
+		};
+		7C5FD3382FB3F735008D73F2 /* XCRemoteSwiftPackageReference "sqlite-data" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dreymonde/sqlite-data";
+			requirement = {
+				branch = sqlcipher;
+				kind = branch;
+			};
+		};
+		7CB5A00D2FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.19.2;
+			};
+		};
+		7CB5A0132FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-dependencies" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-dependencies";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.12.0;
+			};
+		};
+		7CD40AE92FA8D45D00EA535B /* XCRemoteSwiftPackageReference "Delegated" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dreymonde/Delegated";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
+		7CD40AF42FA8FCA000EA535B /* XCRemoteSwiftPackageReference "Subviews" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dreymonde/Subviews";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.0.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7C565EAB2FA509B600ABD142 /* VersionedCodable */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7C565EAA2FA509B500ABD142 /* XCRemoteSwiftPackageReference "VersionedCodable" */;
+			productName = VersionedCodable;
+		};
+		7C565EC52FA7939000ABD142 /* SwiftNavigation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7C565EC42FA7939000ABD142 /* XCRemoteSwiftPackageReference "swift-navigation" */;
+			productName = SwiftNavigation;
+		};
+		7C565EC72FA7939000ABD142 /* SwiftUINavigation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7C565EC42FA7939000ABD142 /* XCRemoteSwiftPackageReference "swift-navigation" */;
+			productName = SwiftUINavigation;
+		};
+		7C565EC92FA7939000ABD142 /* UIKitNavigation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7C565EC42FA7939000ABD142 /* XCRemoteSwiftPackageReference "swift-navigation" */;
+			productName = UIKitNavigation;
+		};
+		7C5FD3392FB3F735008D73F2 /* SQLiteData */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7C5FD3382FB3F735008D73F2 /* XCRemoteSwiftPackageReference "sqlite-data" */;
+			productName = SQLiteData;
+		};
+		7CB5A00E2FC0000100ABD142 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7CB5A00D2FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+		7CB5A0142FC0000100ABD142 /* DependenciesTestSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7CB5A0132FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-dependencies" */;
+			productName = DependenciesTestSupport;
+		};
+		7CB5A0162FC0000100ABD142 /* DependenciesTestSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7CB5A0132FC0000100ABD142 /* XCRemoteSwiftPackageReference "swift-dependencies" */;
+			productName = DependenciesTestSupport;
+		};
+		7CD40AEA2FA8D45D00EA535B /* Delegated */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7CD40AE92FA8D45D00EA535B /* XCRemoteSwiftPackageReference "Delegated" */;
+			productName = Delegated;
+		};
+		7CD40AF52FA8FCA000EA535B /* Subviews */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7CD40AF42FA8FCA000EA535B /* XCRemoteSwiftPackageReference "Subviews" */;
+			productName = Subviews;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7C56F5EC2F9FEEB700ABD142 /* Project object */;
+}

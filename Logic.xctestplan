@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "A8A2BD7C-717E-4FC0-BCE3-F61DEC3025B1",
+      "name" : "Configuration 1",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "defaultTestExecutionTimeAllowance" : 60,
+    "maximumTestExecutionTimeAllowance" : 60,
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:IDWallet.xcodeproj",
+        "identifier" : "7C56F6002F9FEEB900ABD142",
+        "name" : "IDWalletTests"
+      }
+    }
+  ],
+  "version" : 1
+}
