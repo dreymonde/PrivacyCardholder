@@ -22,7 +22,7 @@ extension CardDetailsDraft {
             throw CardDetailsError.unreadableValue
         }
         let cardID = WalletCardID.unique()
-        let card = WalletCard(id: cardID, title: title(for: cardType), cardType: cardType.storedCardType)
+        let card = WalletCard(id: cardID, cardType: cardType.storedCardType)
         let template = WalletCardTemplate(cardID: cardID, template: makeTemplate(for: cardType, otherCardShape: otherCardShape))
         let encodedExtraPages = try EncodedExtraPages(extraPages)
         try database.write { db in
@@ -44,36 +44,14 @@ extension CardDetailsDraft {
                 return false
             }
             return switch field.kind {
-            case .date: Day(dottedDate: text) == nil
             case .cardNumber: !(12...19).contains(text.filter(\.isNumber).count)
-            case .text, .expiry, .digits, .country, .sentence, .compact: false
+            case .text, .expiry, .digits, .date, .country, .sentence, .compact: false
             }
         }.map(\.id))
     }
 
     func text(_ fieldID: CardDetailsField.ID) -> String? {
         values[fieldID].map(\.text).flatMap { $0.isEmpty ? nil : $0 }
-    }
-
-    func title(for cardType: AddCardType) -> String {
-        let parts = switch cardType {
-        case .payment: [text(.bank), text(.cardName)]
-        case .identity: [text(.documentType)]
-        case .passport: [issuingCountryName.map { "\($0) passport" }]
-        case .drivingLicence: [issuingCountryName.map { "\($0) driving licence" }]
-        case .vehicleRegistration: [text(.make), text(.model)]
-        case .other: [text(.title)]
-        }
-        let title = parts.compactMap { $0 }.joined(separator: " ")
-        return title.isEmpty ? cardType.name : title
-    }
-
-    /// The issuing country's name, when the field names or codes one.
-    private var issuingCountryName: String? {
-        guard case .region(let region)? = text(.issuingCountry).flatMap(DocumentCountry.init(text:)) else {
-            return nil
-        }
-        return DocumentCountry.region(region).localizedName
     }
 
     private func customFields(isCopyable: Bool) -> [String: String] {
@@ -128,9 +106,9 @@ extension CardDetailsDraft {
             if isChanged(.fullName) { template.fullName = text(.fullName) }
             if isChanged(.sex) { template.sex = text(.sex) }
             if isChanged(.nationality) { template.nationality = text(.nationality).flatMap(DocumentCountry.init(text:)) }
-            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).flatMap(Day.init(dottedDate:)) }
+            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).map(CardDate.init(text:)) }
+            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).map(CardDate.init(text:)) }
+            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).map(CardDate.init(text:)) }
             template.additionalCopyableFields = Self.merged(customFields(isCopyable: true), into: template.additionalCopyableFields) ?? [:]
             template.additionalNonCopyableFields = Self.merged(customFields(isCopyable: false), into: template.additionalNonCopyableFields) ?? [:]
             return .identityCard(template)
@@ -143,9 +121,9 @@ extension CardDetailsDraft {
             if isChanged(.surname) { template.surname = text(.surname) }
             if isChanged(.givenNames) { template.givenNames = text(.givenNames) }
             if isChanged(.personalNumber) { template.personalNumber = text(.personalNumber) }
-            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).flatMap(Day.init(dottedDate:)) }
+            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).map(CardDate.init(text:)) }
+            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).map(CardDate.init(text:)) }
+            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).map(CardDate.init(text:)) }
             if isChanged(.authority) { template.authority = text(.authority) }
             if isChanged(.issuingCountry) { template.issuingCountry = text(.issuingCountry).flatMap(DocumentCountry.init(text:)) }
             if isChanged(.nationality) { template.nationality = text(.nationality).flatMap(DocumentCountry.init(text:)) }
@@ -161,9 +139,9 @@ extension CardDetailsDraft {
             }
             if isChanged(.documentNumber) { template.licenceNumber = text(.documentNumber) }
             if isChanged(.fullName) { template.fullName = text(.fullName) }
-            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).flatMap(Day.init(dottedDate:)) }
-            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).flatMap(Day.init(dottedDate:)) }
+            if isChanged(.dateOfBirth) { template.dateOfBirth = text(.dateOfBirth).map(CardDate.init(text:)) }
+            if isChanged(.dateOfIssue) { template.dateOfIssue = text(.dateOfIssue).map(CardDate.init(text:)) }
+            if isChanged(.dateOfExpiry) { template.dateOfExpiry = text(.dateOfExpiry).map(CardDate.init(text:)) }
             if isChanged(.issuingCountry) { template.issuingCountry = text(.issuingCountry).flatMap(DocumentCountry.init(text:)) }
             if isChanged(.categories) { template.categories = text(.categories) }
             template.additionalCopyableFields = customFields(isCopyable: true)
@@ -180,7 +158,7 @@ extension CardDetailsDraft {
             if isChanged(.model) { template.model = text(.model) }
             if isChanged(.owner) { template.owner = text(.owner) }
             if isChanged(.issuingCountry) { template.issuingCountry = text(.issuingCountry).flatMap(DocumentCountry.init(text:)) }
-            if isChanged(.dateOfRegistration) { template.dateOfRegistration = text(.dateOfRegistration).flatMap(Day.init(dottedDate:)) }
+            if isChanged(.dateOfRegistration) { template.dateOfRegistration = text(.dateOfRegistration).map(CardDate.init(text:)) }
             if isChanged(.documentNumber) { template.documentNumber = text(.documentNumber) }
             template.additionalCopyableFields = customFields(isCopyable: true)
             template.additionalNonCopyableFields = customFields(isCopyable: false)
@@ -224,20 +202,6 @@ extension PaymentCardIssuer {
         } else {
             self = .unknown
         }
-    }
-}
-
-extension Day {
-    /// Nil unless the text is a day on the calendar.
-    init?(dottedDate: String) {
-        guard let match = dottedDate.wholeMatch(of: #/(\d{2})\.(\d{2})\.(\d{4})/#) else {
-            return nil
-        }
-        let components = DateComponents(calendar: Calendar(identifier: .gregorian), year: Int(match.3), month: Int(match.2), day: Int(match.1))
-        guard components.isValidDate else {
-            return nil
-        }
-        self.init(string: dottedDate.replacingOccurrences(of: ".", with: "-"))
     }
 }
 

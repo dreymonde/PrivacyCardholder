@@ -87,14 +87,14 @@ final class UserDatabaseReinstallTests {
         try unlockAsTheLiveApp(schemaName)
         let path = try await openAsTheLiveApp(schemaName)
         let keys = try storedKeys(forSchema: schemaName)
-        try write(cardTitled: "Northwind", toDatabaseAt: path, schemaName: schemaName)
+        try write(cardWithID: "northwind", toDatabaseAt: path, schemaName: schemaName)
         DatabaseEncryption.completeLock(forSchema: schemaName)
 
         try unlockAsTheLiveApp(schemaName)
 
         #expect(try await openAsTheLiveApp(schemaName) == path)
         #expect(try storedKeys(forSchema: schemaName) == keys)
-        #expect(try cardTitles(inDatabaseAt: path, schemaName: schemaName) == ["Northwind"])
+        #expect(try cardIDs(inDatabaseAt: path, schemaName: schemaName) == ["northwind"])
     }
 
     /// A journal left without its database still counts as the database: only a database with no
@@ -217,7 +217,7 @@ final class UserDatabaseReinstallTests {
             .factorB: Self.fixtureFactorB,
             .databaseID: Self.fixtureDatabaseID,
         ])
-        #expect(try cardTitles(inDatabaseAt: path, schemaName: schemaName) == ["Card from before #17"])
+        #expect(try cardIDs(inDatabaseAt: path, schemaName: schemaName) == ["card-from-before-17"])
     }
 
     /// The keys an unlock outside the live app makes when there are none, standing for the keys a
@@ -253,18 +253,18 @@ final class UserDatabaseReinstallTests {
         return keys
     }
 
-    private func write(cardTitled title: String, toDatabaseAt path: String, schemaName: String) throws {
+    private func write(cardWithID id: String, toDatabaseAt path: String, schemaName: String) throws {
         let database = try keyedDatabase(at: path, schemaName: schemaName)
         try database.write { db in
             try WalletCard.insert {
-                WalletCard(id: .unique(), title: title, cardType: .creditCard, sortOrder: 0)
+                WalletCard(id: WalletCardID(rawValue: id), cardType: .creditCard, sortOrder: 0)
             }
             .execute(db)
         }
         try database.close()
     }
 
-    private func cardTitles(inDatabaseAt path: String, schemaName: String) throws -> [String] {
+    private func cardIDs(inDatabaseAt path: String, schemaName: String) throws -> [String] {
         let database = try keyedDatabase(at: path, schemaName: schemaName)
         defer {
             withErrorReporting {
@@ -272,7 +272,7 @@ final class UserDatabaseReinstallTests {
             }
         }
         return try database.read { db in
-            try WalletCard.select(\.title).fetchAll(db)
+            try WalletCard.select(\.id).fetchAll(db).map(\.rawValue)
         }
     }
 

@@ -15,9 +15,9 @@ struct WalletDrivingLicenceTemplateV1: VersionedCodable, Hashable {
 
     var licenceNumber: String?
     var fullName: String?
-    var dateOfBirth: Day?
-    var dateOfIssue: Day?
-    var dateOfExpiry: Day?
+    var dateOfBirth: CardDate?
+    var dateOfIssue: CardDate?
+    var dateOfExpiry: CardDate?
 
     var issuingCountry: DocumentCountry?
     /// As printed or typed, such as "B, A2".

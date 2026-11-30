@@ -39,9 +39,9 @@ struct WalletCardDetailField: Hashable {
             let copyable = [
                 identityCard.documentNumber.map { copyableField(label: documentNumberLabel, value: $0, copiedMessage: "\(documentNumberLabel) copied") },
                 identityCard.fullName.map { copyableField(label: "Name", value: $0, copiedMessage: "Name copied") },
-                identityCard.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.formatted(), copiedMessage: "Date of birth copied") },
-                identityCard.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.formatted(), copiedMessage: "Date of issue copied") },
-                identityCard.dateOfExpiry.map { copyableField(label: "Expires", value: $0.formatted(), copiedMessage: "Expiry date copied") },
+                identityCard.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.text, copiedMessage: "Date of birth copied") },
+                identityCard.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.text, copiedMessage: "Date of issue copied") },
+                identityCard.dateOfExpiry.map { copyableField(label: "Expires", value: $0.text, copiedMessage: "Expiry date copied") },
             ]
             let other = [
                 identityCard.documentType.map { otherField(label: "Document type", value: $0) },
@@ -57,9 +57,9 @@ struct WalletCardDetailField: Hashable {
                 passport.surname.map { copyableField(label: "Surname", value: $0, copiedMessage: "Surname copied") },
                 passport.givenNames.map { copyableField(label: "Given names", value: $0, copiedMessage: "Given names copied") },
                 passport.personalNumber.map { copyableField(label: "Personal number", value: $0, copiedMessage: "Personal number copied") },
-                passport.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.formatted(), copiedMessage: "Date of birth copied") },
-                passport.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.formatted(), copiedMessage: "Date of issue copied") },
-                passport.dateOfExpiry.map { copyableField(label: "Expires", value: $0.formatted(), copiedMessage: "Expiry date copied") },
+                passport.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.text, copiedMessage: "Date of birth copied") },
+                passport.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.text, copiedMessage: "Date of issue copied") },
+                passport.dateOfExpiry.map { copyableField(label: "Expires", value: $0.text, copiedMessage: "Expiry date copied") },
                 passport.authority.map { copyableField(label: "Authority", value: $0, copiedMessage: "Authority copied") },
             ]
             let other = [
@@ -74,9 +74,9 @@ struct WalletCardDetailField: Hashable {
             let copyable = [
                 drivingLicence.licenceNumber.map { copyableField(label: "Licence number", value: $0, copiedMessage: "Licence number copied") },
                 drivingLicence.fullName.map { copyableField(label: "Full name", value: $0, copiedMessage: "Name copied") },
-                drivingLicence.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.formatted(), copiedMessage: "Date of birth copied") },
-                drivingLicence.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.formatted(), copiedMessage: "Date of issue copied") },
-                drivingLicence.dateOfExpiry.map { copyableField(label: "Expires", value: $0.formatted(), copiedMessage: "Expiry date copied") },
+                drivingLicence.dateOfBirth.map { copyableField(label: "Date of birth", value: $0.text, copiedMessage: "Date of birth copied") },
+                drivingLicence.dateOfIssue.map { copyableField(label: "Date of issue", value: $0.text, copiedMessage: "Date of issue copied") },
+                drivingLicence.dateOfExpiry.map { copyableField(label: "Expires", value: $0.text, copiedMessage: "Expiry date copied") },
             ]
             let other = [
                 drivingLicence.issuingCountry.map { otherField(label: "Issuing country", value: $0.localizedName) },
@@ -94,7 +94,7 @@ struct WalletCardDetailField: Hashable {
                 vehicleRegistration.issuingCountry.map { copyableField(label: "Issuing country", value: $0.localizedName, copiedMessage: "Issuing country copied") },
             ]
             let other = [
-                vehicleRegistration.dateOfRegistration.map { otherField(label: "Registered", value: $0.formatted()) },
+                vehicleRegistration.dateOfRegistration.map { otherField(label: "Registered", value: $0.text) },
                 vehicleRegistration.documentNumber.map { otherField(label: "Document number", value: $0) },
             ]
             return copyable.compactMap { $0 } + additionalFields(vehicleRegistration.additionalCopyableFields, isCopyable: true)

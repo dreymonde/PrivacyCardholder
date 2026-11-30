@@ -27,7 +27,7 @@ struct PassportPageAdderTests {
         ])
         try await database.write { db in
             try db.seed {
-                WalletCard(id: cardID, title: "Passport", cardType: .passport)
+                WalletCard(id: cardID, cardType: .passport)
             }
             try storedPages.write(of: cardID, in: db)
         }

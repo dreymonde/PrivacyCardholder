@@ -74,9 +74,9 @@ extension WalletCardTemplate.VersionedTemplate {
                 .fullName: template.fullName,
                 .sex: template.sex,
                 .nationality: template.nationality?.localizedName,
-                .dateOfBirth: template.dateOfBirth?.dottedDate,
-                .dateOfIssue: template.dateOfIssue?.dottedDate,
-                .dateOfExpiry: template.dateOfExpiry?.dottedDate,
+                .dateOfBirth: template.dateOfBirth?.text,
+                .dateOfIssue: template.dateOfIssue?.text,
+                .dateOfExpiry: template.dateOfExpiry?.text,
             ]
         case .passport(let template):
             texts = [
@@ -84,9 +84,9 @@ extension WalletCardTemplate.VersionedTemplate {
                 .surname: template.surname,
                 .givenNames: template.givenNames,
                 .personalNumber: template.personalNumber,
-                .dateOfBirth: template.dateOfBirth?.dottedDate,
-                .dateOfIssue: template.dateOfIssue?.dottedDate,
-                .dateOfExpiry: template.dateOfExpiry?.dottedDate,
+                .dateOfBirth: template.dateOfBirth?.text,
+                .dateOfIssue: template.dateOfIssue?.text,
+                .dateOfExpiry: template.dateOfExpiry?.text,
                 .authority: template.authority,
                 .issuingCountry: template.issuingCountry?.localizedName,
                 .nationality: template.nationality?.localizedName,
@@ -97,9 +97,9 @@ extension WalletCardTemplate.VersionedTemplate {
             texts = [
                 .documentNumber: template.licenceNumber,
                 .fullName: template.fullName,
-                .dateOfBirth: template.dateOfBirth?.dottedDate,
-                .dateOfIssue: template.dateOfIssue?.dottedDate,
-                .dateOfExpiry: template.dateOfExpiry?.dottedDate,
+                .dateOfBirth: template.dateOfBirth?.text,
+                .dateOfIssue: template.dateOfIssue?.text,
+                .dateOfExpiry: template.dateOfExpiry?.text,
                 .issuingCountry: template.issuingCountry?.localizedName,
                 .categories: template.categories,
             ]
@@ -111,7 +111,7 @@ extension WalletCardTemplate.VersionedTemplate {
                 .model: template.model,
                 .owner: template.owner,
                 .issuingCountry: template.issuingCountry?.localizedName,
-                .dateOfRegistration: template.dateOfRegistration?.dottedDate,
+                .dateOfRegistration: template.dateOfRegistration?.text,
                 .documentNumber: template.documentNumber,
             ]
         case .otherCard(let template):
@@ -204,7 +204,6 @@ extension CardDetailsDraft {
             backEdit
         }
         let cardID = editableCard.card.id
-        let title = title(for: editableCard.cardType)
         let template = makeTemplate(for: editableCard.cardType, replacing: editableCard.template)
         let frontAsset = try frontImage.map(ImageBlobAsset<MaxLongSide2400px>.encodedForStoring)
         let backAsset: ImageBlobAsset<MaxLongSide2400px>? = switch backEdit {
@@ -213,10 +212,6 @@ extension CardDetailsDraft {
         }
         let encodedExtraPages = try extraPages.map(EncodedExtraPages.init)
         try database.write { db in
-            try WalletCard
-                .find(cardID)
-                .update { $0.title = title }
-                .execute(db)
             if try WalletCardTemplate.find(cardID).fetchCount(db) > 0 {
                 try WalletCardTemplate
                     .find(cardID)
@@ -263,13 +258,5 @@ extension ImageBlobAsset {
             throw CardEditError.imageEncodingFailed
         }
         return asset
-    }
-}
-
-extension Day {
-    /// The day as the date fields show it. Swaps the separators, so date arithmetic never changes a
-    /// stored value.
-    var dottedDate: String {
-        string.replacingOccurrences(of: "-", with: ".")
     }
 }

@@ -21,7 +21,12 @@ final class WalletCardPassportPages: NSObject {
     let strip = WalletCardPageStripView(newPageKinds: CardType.passport.extraPageKinds)
     private let pager: WalletCardPagePager
     private let walletCard: WalletCardWithImagesWithTemplate
-    @FetchAll(WalletCardExtraPage.none, scheduler: .mainQueue) private var extraPages
+    /// Read only by `apply()`. `load` runs off the main actor and can change it in the middle of
+    /// main-actor work: when another reader of the same pages is open, as the card's pages from
+    /// before a save are, `load` takes their current value at once.
+    @FetchAll(WalletCardExtraPage.none, scheduler: .mainQueue) private var storedPages
+    /// The pages the strip and the pager show, as of the last `apply()`.
+    private var extraPages: [WalletCardExtraPage] = []
     private var photoPageThumbnail: UIImage?
     /// A nil image is one being made.
     private var thumbnails: [WalletCardExtraPageID: (version: Int, image: UIImage?)] = [:]
@@ -54,7 +59,7 @@ final class WalletCardPassportPages: NSObject {
             self.pageDidShow(index)
         }
         pageImages.$didDecode.delegate(to: self) { (self, _) in
-            self.apply(self.extraPages)
+            self.apply()
         }
         makePhotoPageThumbnail()
         let cardID = walletCard.card.id
@@ -62,12 +67,12 @@ final class WalletCardPassportPages: NSObject {
         // miss that, so the pages are watched only once it returns.
         loadTask = Task { [weak self] in
             await withErrorReporting {
-                _ = try await self?.$extraPages.load(WalletCardExtraPage.pages(of: cardID), scheduler: .mainQueue)
+                _ = try await self?.$storedPages.load(WalletCardExtraPage.pages(of: cardID), scheduler: .mainQueue)
             }
             guard let self, !Task.isCancelled else { return }
             self.observe { [weak self] in
                 guard let self else { return }
-                self.apply(self.extraPages)
+                self.apply()
             }
         }
     }
@@ -164,7 +169,8 @@ final class WalletCardPassportPages: NSObject {
         didShowPage(self, index)
     }
 
-    private func apply(_ extraPages: [WalletCardExtraPage]) {
+    private func apply() {
+        extraPages = storedPages
         let titles = WalletCardExtraPageKind.titles(of: extraPages.map { ($0.kind, $0.name) })
         strip.configure(thumbnails: [thumbnail(forPhotoPage: photoPageThumbnail)] + zip(extraPages, titles).map { page, title in
             WalletCardPageStripView.Thumbnail(
@@ -230,7 +236,7 @@ final class WalletCardPassportPages: NSObject {
                 let image = await UIImage(data: imageData).map(WalletCardContentUIView.lyingFlat)?.byPreparingThumbnail(ofSize: size)
                 guard let self, let image, !Task.isCancelled else { return }
                 self.photoPageThumbnail = image
-                self.apply(self.extraPages)
+                self.apply()
             }
             return
         }
@@ -242,7 +248,7 @@ final class WalletCardPassportPages: NSObject {
             .frame(width: 370, height: 370 / aspectRatio))
         renderer.scale = Self.thumbnailPixelHeight / (370 / aspectRatio)
         photoPageThumbnail = renderer.uiImage
-        apply(extraPages)
+        apply()
     }
 
     private static func thumbnailSize(aspectRatio: CGFloat) -> CGSize {
@@ -264,7 +270,7 @@ final class WalletCardPassportPages: NSObject {
                 } else {
                     reportIssue("A stored page's photo does not decode.")
                 }
-                self.apply(self.extraPages)
+                self.apply()
             }
         }
     }

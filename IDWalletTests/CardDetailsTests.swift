@@ -20,9 +20,11 @@ struct CardDetailsFieldKindTests {
         #expect(CardDetailsFieldKind.expiry.tidied("03 / 30") == "03/30")
     }
 
-    @Test func datesUseDots() {
-        #expect(CardDetailsFieldKind.date.tidied("28 02 2031") == "28.02.2031")
-        #expect(CardDetailsFieldKind.date.tidied("1-3-2021") == "01.03.2021")
+    @Test func datesStayAsReadOrTyped() {
+        #expect(CardDetailsFieldKind.date.tidied(" 28 02 2031 ") == "28 02 2031")
+        #expect(CardDetailsFieldKind.date.tidied("1-3-2021") == "1-3-2021")
+        #expect(CardDetailsFieldKind.date.tidied("03/14/2022") == "03/14/2022")
+        #expect(CardDetailsFieldKind.date.tidied("08 AUG 1988") == "08 AUG 1988")
     }
 
     @Test func countryCodesBecomeNames() {
@@ -141,7 +143,7 @@ struct CardDetailsDraftTests {
         let expiry = Self.text("28 02 2031")
 
         draft.toggle(expiry, in: .dateOfExpiry)
-        #expect(draft.values[.dateOfExpiry]?.text == "28.02.2031")
+        #expect(draft.values[.dateOfExpiry]?.text == "28 02 2031")
 
         draft.toggle(expiry, in: .dateOfExpiry)
         #expect(draft.values[.dateOfExpiry] == nil)

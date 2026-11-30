@@ -372,7 +372,7 @@ struct CardExport {
             reportIssue("A stored front photo does not decode, so the card cannot be exported.")
             return nil
         }
-        title = walletCard.card.title
+        title = walletCard.title
         self.front = front
         back = walletCard.backImage.flatMap { backImage in
             let back = CardExportPhoto(side: .back, jpegData: backImage.full.imageData)

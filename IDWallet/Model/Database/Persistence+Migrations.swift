@@ -10,6 +10,8 @@ import UIKit
 
 extension UserDatabase {
     static let initialMigrationIdentifier = "Create initial schema"
+    /// A card's title is made from its details when it is shown (`WalletCardWithImagesWithTemplate.title`).
+    static let dropTitleMigrationIdentifier = "Drop 'title' column from 'walletCards'"
 
     /// The migrations test builds ran before they were combined into the initial migration.
     /// Build 13 applies all six; builds 11 and earlier lack at least the last.
@@ -42,6 +44,12 @@ extension UserDatabase {
                 throw MigrationError.preProductionMigrationsPartiallyApplied(applied: appliedIdentifiers)
             }
             try createInitialSchema(db)
+        }
+        migrator.registerMigration(dropTitleMigrationIdentifier) { db in
+            try #sql("""
+            ALTER TABLE "walletCards" DROP COLUMN "title"
+            """)
+            .execute(db)
         }
     }
 

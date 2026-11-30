@@ -60,8 +60,8 @@ struct PassportMachineReadableZoneTests {
         #expect(zone.documentNumber == "L898902C3")
         #expect(zone.surname == "ERIKSSON")
         #expect(zone.givenNames == "ANNA MARIA")
-        #expect(zone.dateOfBirth == Day(string: "12-08-1974"))
-        #expect(zone.dateOfExpiry == Day(string: "15-04-2012"))
+        #expect(zone.dateOfBirth == CalendarDay(year: 1974, month: 8, day: 12))
+        #expect(zone.dateOfExpiry == CalendarDay(year: 2012, month: 4, day: 15))
         #expect(zone.personalNumber == "ZE184226B")
     }
 
@@ -76,9 +76,9 @@ struct PassportMachineReadableZoneTests {
         #expect(zone.givenNames == "ALEX")
         #expect(zone.documentNumber == "PA7319246")
         #expect(zone.nationality == .unmapped("UTO"))
-        #expect(zone.dateOfBirth == Day(string: "08-08-1988"))
+        #expect(zone.dateOfBirth == CalendarDay(year: 1988, month: 8, day: 8))
         #expect(zone.sex == "F")
-        #expect(zone.dateOfExpiry == Day(string: "19-08-2030"))
+        #expect(zone.dateOfExpiry == CalendarDay(year: 2030, month: 8, day: 19))
         #expect(zone.personalNumber == nil)
     }
 
@@ -175,8 +175,8 @@ struct PassportMachineReadableZoneTests {
         #expect(!zone.passesCompositeCheck)
         #expect(!zone.passesAllChecks)
         #expect(zone.documentNumber == "PA7319246")
-        #expect(zone.dateOfBirth == Day(string: "08-08-1988"))
-        #expect(zone.dateOfExpiry == Day(string: "19-08-2030"))
+        #expect(zone.dateOfBirth == CalendarDay(year: 1988, month: 8, day: 8))
+        #expect(zone.dateOfExpiry == CalendarDay(year: 2030, month: 8, day: 19))
     }
 
     @Test func dateThatIsNotOnTheCalendarIsUnread() throws {
@@ -267,26 +267,26 @@ struct PassportMachineReadableZoneTests {
     }
 
     @Test(arguments: [
-        ("880808", "08-08-1988"),
-        ("200101", "01-01-2020"),
-        ("261119", "19-11-2026"),
-        ("261120", "20-11-1926"),
-        ("300101", "01-01-1930"),
+        ("880808", CalendarDay(year: 1988, month: 8, day: 8)),
+        ("200101", CalendarDay(year: 2020, month: 1, day: 1)),
+        ("261119", CalendarDay(year: 2026, month: 11, day: 19)),
+        ("261120", CalendarDay(year: 1926, month: 11, day: 20)),
+        ("300101", CalendarDay(year: 1930, month: 1, day: 1)),
     ])
-    func birthDatesAreNeverInTheFuture(field: String, expected: String) throws {
+    func birthDatesAreNeverInTheFuture(field: String, expected: CalendarDay?) throws {
         let zone = try #require(parsed(sampleFirstLine, secondLine(dateOfBirth: field)))
-        #expect(zone.dateOfBirth == Day(string: expected))
+        #expect(zone.dateOfBirth == expected)
     }
 
     @Test(arguments: [
-        ("300819", "19-08-2030"),
-        ("150101", "01-01-2015"),
-        ("760101", "01-01-2076"),
-        ("990101", "01-01-1999"),
+        ("300819", CalendarDay(year: 2030, month: 8, day: 19)),
+        ("150101", CalendarDay(year: 2015, month: 1, day: 1)),
+        ("760101", CalendarDay(year: 2076, month: 1, day: 1)),
+        ("990101", CalendarDay(year: 1999, month: 1, day: 1)),
     ])
-    func expiryDatesAreInThisCenturyUnlessFarAhead(field: String, expected: String) throws {
+    func expiryDatesAreInThisCenturyUnlessFarAhead(field: String, expected: CalendarDay?) throws {
         let zone = try #require(parsed(sampleFirstLine, secondLine(dateOfExpiry: field)))
-        #expect(zone.dateOfExpiry == Day(string: expected))
+        #expect(zone.dateOfExpiry == expected)
     }
 }
 
@@ -326,5 +326,76 @@ struct DocumentCountryTests {
         #expect(DocumentCountry.unmapped("XXA").documentCode == "XXA")
         #expect(DocumentCountry.unmapped("XXA").emojiFlag == "")
         #expect(DocumentCountry.region(Locale.Region("SK")).documentCode == "SVK")
+    }
+}
+
+@Suite("Dates the app writes")
+struct CalendarDayTextTests {
+    private let day = CalendarDay(year: 1988, month: 8, day: 8)
+
+    @Test(arguments: [
+        ("en_US", "08/08/1988"),
+        ("en_GB", "08/08/1988"),
+        ("de_DE", "08.08.1988"),
+        ("en_DE", "08.08.1988"),
+        ("ja_JP", "1988/08/08"),
+    ])
+    func inTheLocalesNumericFormat(identifier: String, expected: String) throws {
+        #expect(try #require(day).text(in: Locale(identifier: identifier)) == expected)
+    }
+
+    @Test func alwaysInGregorianYears() throws {
+        #expect(try #require(day).text(in: Locale(identifier: "th_TH")) == "08/08/1988")
+        #expect(try #require(day).text(in: Locale(identifier: "en_US@calendar=japanese")) == "08/08/1988")
+    }
+
+    @Test func alwaysWithTheDigitsZeroToNine() throws {
+        let text = try #require(day).text(in: Locale(identifier: "ar_SA"))
+        #expect(text.filter(\.isNumber) == "08081988")
+    }
+
+    @Test func onlyDaysOnTheCalendar() {
+        #expect(CalendarDay(year: 2021, month: 2, day: 29) == nil)
+        #expect(CalendarDay(year: 2020, month: 2, day: 29) != nil)
+        #expect(CalendarDay(year: 2020, month: 13, day: 1) == nil)
+    }
+}
+
+@Suite("Look-alike letters in the lines")
+struct PassportLookalikeLetterTests {
+    @Test(arguments: [
+        ("А", "A"), ("В", "B"), ("Е", "E"), ("К", "K"), ("М", "M"), ("Н", "H"), ("О", "O"), ("Р", "P"),
+        ("С", "C"), ("Т", "T"), ("У", "Y"), ("Х", "X"), ("І", "I"), ("Ј", "J"), ("Ѕ", "S"), ("Ԛ", "Q"),
+        ("Ԝ", "W"), ("р", "P"), ("к", "K"),
+        ("Α", "A"), ("Β", "B"), ("Ε", "E"), ("Ζ", "Z"), ("Η", "H"), ("Ι", "I"), ("Κ", "K"), ("Μ", "M"),
+        ("Ν", "N"), ("Ο", "O"), ("Ρ", "P"), ("Τ", "T"), ("Υ", "Y"), ("Χ", "X"),
+    ])
+    func readsAsTheLatinLetter(lookalike: String, latin: String) {
+        #expect(PassportMachineReadableZone.normalized(lookalike) == latin)
+    }
+
+    @Test func otherLettersStayAsTheyAre() {
+        #expect(PassportMachineReadableZone.normalized("Ж") == "Ж")
+        #expect(PassportMachineReadableZone.normalized("Λ") == "Λ")
+        #expect(PassportMachineReadableZone.normalized("З") == "З")
+    }
+
+    @Test func aSecondLineReadWithLookalikesPassesEveryCheck() throws {
+        let line = secondLine()
+        let read = line.replacingOccurrences(of: "PA", with: "РА")
+        #expect(read != line)
+        #expect(parsed(sampleFirstLine, line.replacingOccurrences(of: "PA", with: "Ж")) == nil)
+
+        let zone = try #require(parsed(sampleFirstLine, read))
+        #expect(zone.passesAllChecks)
+        #expect(zone.documentNumber == "PA7319246")
+        #expect(zone.lines[1] == line)
+    }
+
+    @Test func aFirstLineReadWithLookalikesGivesLatinNames() throws {
+        let zone = try #require(parsed("Р<UTOМОRGАN<<АLЕX<<<<<<<<<<<<<<<<<<<<<<<<<<<", sampleSecondLine))
+        #expect(zone.surname == "MORGAN")
+        #expect(zone.givenNames == "ALEX")
+        #expect(zone.documentCode == "P")
     }
 }

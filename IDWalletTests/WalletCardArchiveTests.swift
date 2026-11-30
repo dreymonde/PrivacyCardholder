@@ -27,16 +27,16 @@ struct WalletCardArchiveTests {
     }
 
     @Test func noCardStartsArchived() throws {
-        #expect(try cardIDs(isArchived: false) == ["northwind", "identity", "harbor", "other"])
+        #expect(try cardIDs(isArchived: false) == ["feanor", "identity", "ha-achadot", "other"])
         #expect(try cardIDs(isArchived: true).isEmpty)
     }
 
     @Test func anArchivedCardLeavesTheWalletForTheArchive() throws {
         try archive("identity")
-        try archive("northwind")
+        try archive("feanor")
 
-        #expect(try cardIDs(isArchived: false) == ["harbor", "other"])
-        #expect(try cardIDs(isArchived: true) == ["northwind", "identity"])
+        #expect(try cardIDs(isArchived: false) == ["ha-achadot", "other"])
+        #expect(try cardIDs(isArchived: true) == ["feanor", "identity"])
         let counts = try database.read { db in
             (try WalletCard.inWallet.fetchCount(db), try WalletCard.archived.fetchCount(db))
         }
@@ -44,27 +44,27 @@ struct WalletCardArchiveTests {
     }
 
     @Test func anArchivedCardKeepsItsPhotosAndDetails() throws {
-        try archive("northwind")
+        try archive("feanor")
 
         let archivedCard = try #require(try database.read { db in try ReadableWalletCards(isArchived: true).fetch(db) }.first)
         #expect(archivedCard.card.archivedAt != nil)
         #expect(archivedCard.frontImage != nil)
-        #expect(archivedCard.template?.template == TestSupport.northwindCard.template?.template)
+        #expect(archivedCard.template?.template == TestSupport.feanorCard.template?.template)
     }
 
     @Test func anUnarchivedCardComesBackAsTheWalletsLast() throws {
-        try archive("northwind")
-        try database.write { db in try WalletCard.unarchive("northwind", in: db) }
+        try archive("feanor")
+        try database.write { db in try WalletCard.unarchive("feanor", in: db) }
 
-        #expect(try cardIDs(isArchived: false) == ["identity", "harbor", "other", "northwind"])
+        #expect(try cardIDs(isArchived: false) == ["identity", "ha-achadot", "other", "feanor"])
         #expect(try cardIDs(isArchived: true).isEmpty)
     }
 
     @Test func reorderingTheWalletKeepsArchivedCardsArchived() throws {
         try archive("identity")
-        try database.write { db in try WalletCard.storeOrder(["other", "harbor", "northwind"], in: db) }
+        try database.write { db in try WalletCard.storeOrder(["other", "ha-achadot", "feanor"], in: db) }
 
-        #expect(try cardIDs(isArchived: false) == ["other", "harbor", "northwind"])
+        #expect(try cardIDs(isArchived: false) == ["other", "ha-achadot", "feanor"])
         #expect(try cardIDs(isArchived: true) == ["identity"])
     }
 

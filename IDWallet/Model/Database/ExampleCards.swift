@@ -16,7 +16,6 @@ extension DatabaseWriter {
                 let cardID = WalletCardID.unique()
                 WalletCard(
                     id: cardID,
-                    title: "N26 Debit",
                     cardType: .debitCard
                 )
                 WalletCardTemplate(
@@ -38,7 +37,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "Revolut Premium", cardType: .creditCard)
+                WalletCard(id: cardID, cardType: .creditCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .creditCard(WalletCreditCardTemplate(
@@ -58,7 +57,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "Amex Gold", cardType: .creditCard)
+                WalletCard(id: cardID, cardType: .creditCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .creditCard(WalletCreditCardTemplate(
@@ -78,7 +77,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "Chase Sapphire", cardType: .creditCard)
+                WalletCard(id: cardID, cardType: .creditCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .creditCard(WalletCreditCardTemplate(
@@ -98,7 +97,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "Barclays Rewards", cardType: .creditCard)
+                WalletCard(id: cardID, cardType: .creditCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .creditCard(WalletCreditCardTemplate(
@@ -120,7 +119,6 @@ extension DatabaseWriter {
                 let cardID = WalletCardID.unique()
                 WalletCard(
                     id: cardID,
-                    title: "VUB BANKA Debit",
                     cardType: .debitCard
                 )
                 WalletCardTemplate(
@@ -143,7 +141,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "Apple Card", cardType: .creditCard)
+                WalletCard(id: cardID, cardType: .creditCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .creditCard(WalletCreditCardTemplate(
@@ -164,7 +162,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "SVK Permit", cardType: .idCard)
+                WalletCard(id: cardID, cardType: .idCard)
                 WalletCardTemplate(
                     cardID: cardID,
                     template: .identityCard(
@@ -176,9 +174,9 @@ extension DatabaseWriter {
                             fullName: "John APPLE",
                             sex: "M",
                             nationality: .region(.unitedStates),
-                            dateOfBirth: Day(string: "08-08-1988"),
-                            dateOfIssue: Day(string: "20-08-2020"),
-                            dateOfExpiry: Day(string: "30-06-2025"),
+                            dateOfBirth: CardDate(text: "08/08/1988"),
+                            dateOfIssue: CardDate(text: "08/20/2020"),
+                            dateOfExpiry: CardDate(text: "06/30/2025"),
                             additionalCopyableFields: [:],
                             additionalNonCopyableFields: [:],
                             primaryColor: .init(uiColor: .systemRed),
@@ -191,88 +189,7 @@ extension DatabaseWriter {
 
             try db.seed {
                 let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "UKR Permit", cardType: .idCard)
-                WalletCardTemplate(
-                    cardID: cardID,
-                    template: .identityCard(
-                        WalletIdentityCardTemplate(
-                            issuingCountry: .region(.ukraine),
-                            documentType: "IDENTITY CARD",
-                            documentCategory: "NATIONAL",
-                            documentNumber: "UA4942102",
-                            fullName: "John YABLUKO",
-                            sex: "M",
-                            nationality: .region(.ukraine),
-                            dateOfBirth: Day(string: "08-08-1988"),
-                            dateOfIssue: Day(string: "20-08-2020"),
-                            dateOfExpiry: Day(string: "30-06-2025"),
-                            additionalCopyableFields: [:],
-                            additionalNonCopyableFields: [:],
-                            primaryColor: .init(uiColor: .systemYellow),
-                            secondaryColor: .init(uiColor: .systemBlue),
-                            textColor: .init(universal: .init(hex: 0x27324B))
-                        )
-                    )
-                )
-            }
-
-            try db.seed {
-                let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "ISR Permit", cardType: .idCard)
-                WalletCardTemplate(
-                    cardID: cardID,
-                    template: .identityCard(
-                        WalletIdentityCardTemplate(
-                            issuingCountry: .region(.israel),
-                            documentType: "TEHUDAT ZEUT",
-                            documentCategory: "NATIONAL",
-                            documentNumber: "IL4942102",
-                            fullName: "John SHALOM",
-                            sex: "M",
-                            nationality: .region(.israel),
-                            dateOfBirth: Day(string: "08-08-1988"),
-                            dateOfIssue: Day(string: "20-08-2020"),
-                            dateOfExpiry: Day(string: "30-06-2025"),
-                            additionalCopyableFields: [:],
-                            additionalNonCopyableFields: [:],
-                            primaryColor: .init(uiColor: .systemBlue),
-                            secondaryColor: .init(uiColor: .systemBlue),
-                            textColor: .init(universal: .init(hex: 0x27324B))
-                        )
-                    )
-                )
-            }
-
-            try db.seed {
-                let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "TWN Permit", cardType: .idCard)
-                WalletCardTemplate(
-                    cardID: cardID,
-                    template: .identityCard(
-                        WalletIdentityCardTemplate(
-                            issuingCountry: .region(.taiwan),
-                            documentType: "居留證 / RESIDENCE",
-                            documentCategory: "TEMPORARY",
-                            documentNumber: "TW4942102",
-                            fullName: "Char LIOU CHI",
-                            sex: "F",
-                            nationality: .region(.canada),
-                            dateOfBirth: Day(string: "08-08-1988"),
-                            dateOfIssue: Day(string: "20-08-2020"),
-                            dateOfExpiry: Day(string: "30-06-2025"),
-                            additionalCopyableFields: [:],
-                            additionalNonCopyableFields: [:],
-                            primaryColor: .init(uiColor: .systemGreen),
-                            secondaryColor: .init(uiColor: .systemGreen),
-                            textColor: .init(universal: .init(hex: 0x27324B))
-                        )
-                    )
-                )
-            }
-
-            try db.seed {
-                let cardID = WalletCardID.unique()
-                WalletCard(id: cardID, title: "United States passport", cardType: .passport)
+                WalletCard(id: cardID, cardType: .passport)
                 WalletCardTemplate(cardID: cardID, template: .passport(.examplePassport))
             }
         }
@@ -284,9 +201,9 @@ extension WalletPassportTemplate {
         passportNumber: "A41297053",
         surname: "APPLE",
         givenNames: "JOHN",
-        dateOfBirth: Day(string: "08-08-1988"),
-        dateOfIssue: Day(string: "14-03-2022"),
-        dateOfExpiry: Day(string: "13-03-2032"),
+        dateOfBirth: CardDate(text: "08/08/1988"),
+        dateOfIssue: CardDate(text: "03/14/2022"),
+        dateOfExpiry: CardDate(text: "03/13/2032"),
         authority: "United States Department of State",
         issuingCountry: .region(.unitedStates),
         nationality: .region(.unitedStates),

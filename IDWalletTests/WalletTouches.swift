@@ -26,15 +26,15 @@ extension HostedTests {
             @Dependency(\.defaultDatabase) var database
             let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
             try await TestSupport.shown(stackViewController) { stackViewController, window in
-                let stackView = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
-                let editableCard = try #require(EditableWalletCard(TestSupport.northwindCard))
+                let stackView = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
+                let editableCard = try #require(EditableWalletCard(TestSupport.feanorCard))
                 var draft = CardDetailsDraft(editing: editableCard)
                 draft.clear(.bank)
                 draft.appendTyped("Contoso", to: .bank)
                 try draft.saveEdit(of: editableCard, frontImage: nil, backEdit: .unchanged, in: database)
                 try await TestSupport.waitUntil(
                     {
-                        stackView.items.first { $0.walletCard.card.id == editableCard.card.id }?.walletCard.card.title == "Contoso debit"
+                        stackView.items.first { $0.walletCard.card.id == editableCard.card.id }?.walletCard.title == "Contoso"
                             && !stackView.hasRunningAnimations
                     },
                     "The stack did not show the saved card"
@@ -55,7 +55,7 @@ extension HostedTests {
                     let hitView = window.hitTest(point, with: nil)
                     #expect(
                         hitView?.isDescendant(of: cell) == true,
-                        "\(cell.cardView.item?.walletCard.card.title ?? "") does not take a touch at \(point)"
+                        "\(cell.cardView.item?.walletCard.title ?? "") does not take a touch at \(point)"
                     )
                 }
             }

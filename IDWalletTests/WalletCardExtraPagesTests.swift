@@ -25,8 +25,8 @@ struct WalletCardExtraPagesTests {
     init() throws {
         database = try UserDatabase.makeUnlockedDatabase()
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "passport", title: "Passport", cardType: .passport) }.execute(db)
-            try WalletCard.insert { WalletCard(id: "other", title: "Other", cardType: .passport) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "passport", cardType: .passport) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "other", cardType: .passport) }.execute(db)
         }
     }
 

@@ -50,12 +50,25 @@ final class AppSwitcherPrivacyCover: NSObject {
         )
     }
 
+    /// Prompts of the app's own now on screen, which deactivate the scene while the user is in
+    /// front of it.
+    private static var ownPromptCount = 0
+
+    /// Runs `operation`, an authentication prompt of the app's own over a screen that shows no
+    /// card, such as Send's, with no cover on the deactivation it causes. Entering the background
+    /// during it still brings up the cover.
+    static func withoutCoverOnDeactivation<Value>(_ operation: () async throws -> Value) async rethrows -> Value {
+        ownPromptCount += 1
+        defer { ownPromptCount -= 1 }
+        return try await operation()
+    }
+
     /// The authentication prompt shown while unlocking deactivates the scene too, while Factor A
     /// is still being decrypted and the session is locked, so the prompt brings up no cover and
     /// the unlock animation stays visible. A deactivation after the prompt, while the unlock still
     /// opens the database, finds the session unlocked, and the wallet is presented under the cover.
     @objc private func sceneWillDeactivate(_ notification: Notification) {
-        guard isWalletOnScreenOrComing else { return }
+        guard isWalletOnScreenOrComing, Self.ownPromptCount == 0 else { return }
         showCover(for: notification)
     }
 

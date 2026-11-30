@@ -21,7 +21,7 @@ extension SnapshotTests {
             backImage: UIImage?,
             recognizedTexts: [RecognizedCardText]
         ) -> (CardScanFlowController, CardDetailsViewController) {
-            let flowController = CardScanFlowController(cardType: cardType, start: .photo(TestSupport.cardPhoto), detectedRectangles: [])
+            let flowController = CardScanFlowController(cardType: cardType, start: .photo(SnapshotTests.feanorPhoto), detectedRectangles: [])
             let detailsViewController = CardDetailsViewController(cardType: cardType, frontImage: frontImage, backImage: backImage, recognizedTexts: recognizedTexts)
             flowController.pushViewController(detailsViewController, animated: false)
             detailsViewController.loadViewIfNeeded()
@@ -29,7 +29,7 @@ extension SnapshotTests {
         }
 
         static func recognizedPaymentCard() -> (CardScanFlowController, CardDetailsViewController) {
-            recognized(.payment, frontImage: TestSupport.cardFront, backImage: TestSupport.cardBack, recognizedTexts: TestSupport.paymentRecognizedTexts)
+            recognized(.payment, frontImage: TestSupport.feanorCardFront, backImage: TestSupport.feanorCardBack, recognizedTexts: SnapshotTests.feanorRecognizedTexts)
         }
 
         /// The navigation bar's glass buttons come out up to ΔE 4 from one run to the next in dark,
@@ -52,17 +52,23 @@ extension SnapshotTests {
         @Test("A scanned identity card, after text recognition")
         func recognizedIdentityCard() async throws {
             try await recordSnapshot {
-                Self.recognized(.identity, frontImage: SnapshotTests.identityCardPhoto, backImage: nil, recognizedTexts: SnapshotTests.identityRecognizedTexts).0
+                Self.recognized(.identity, frontImage: TestSupport.identityCardPhoto, backImage: nil, recognizedTexts: SnapshotTests.identityRecognizedTexts).0
             }
         }
 
-        /// The details screen after a scan, with the fields the user picked on the photo.
+        /// The details screen after a scan, with the fields the user picked on the front's photo.
         static func picked(
             _ cardType: AddCardType,
             from document: SampleDocument,
+            back: SampleDocument? = nil,
             _ picks: [(CardDetailsField.ID, String)]
         ) throws -> CardScanFlowController {
-            let (flowController, detailsViewController) = recognized(cardType, frontImage: document.photo, backImage: nil, recognizedTexts: document.recognizedTexts)
+            let (flowController, detailsViewController) = recognized(
+                cardType,
+                frontImage: document.photo,
+                backImage: back?.photo,
+                recognizedTexts: document.recognizedTexts + (back?.recognizedTexts ?? [])
+            )
             let texts = try picks.map { fieldID, string in (fieldID, try #require(document.text(string))) }
             detailsViewController.changeDraft { draft in
                 for (fieldID, text) in texts {
@@ -75,12 +81,13 @@ extension SnapshotTests {
         @Test("A scanned driving licence, its details picked on the photo")
         func recognizedDrivingLicence() async throws {
             try await recordSnapshot(precision: 0.9999) {
-                try Self.picked(.drivingLicence, from: SnapshotTests.drivingLicence, [
-                    (.documentNumber, "D 1234567"),
-                    (.fullName, "ALEX MORGAN"),
-                    (.dateOfBirth, "08.08.1988"),
-                    (.issuingCountry, "SK"),
-                    (.categories, "B, A2"),
+                try Self.picked(.drivingLicence, from: SnapshotTests.drivingLicence, back: SnapshotTests.drivingLicenceBack, [
+                    (.documentNumber, "UA12457896"),
+                    (.fullName, "MARIIA"),
+                    (.fullName, "SHEVCHENKO"),
+                    (.dateOfBirth, "14.06.2000"),
+                    (.issuingCountry, "UA"),
+                    (.categories, "B"),
                 ])
             }
         }
@@ -89,10 +96,10 @@ extension SnapshotTests {
         func recognizedVehicleRegistration() async throws {
             try await recordSnapshot(precision: 0.9999) {
                 try Self.picked(.vehicleRegistration, from: SnapshotTests.vehicleRegistration, [
-                    (.plateNumber, "BA 123 XY"),
-                    (.vehicleIdentificationNumber, "WVWZZZ1JZ3W386752"),
-                    (.make, "Volkswagen"),
-                    (.model, "Golf"),
+                    (.plateNumber, "W 8274 FZ"),
+                    (.vehicleIdentificationNumber, "WBA4Z5C08MFH91234"),
+                    (.make, "BMW"),
+                    (.model, "430i"),
                 ])
             }
         }
@@ -101,7 +108,7 @@ extension SnapshotTests {
         func recognizedOtherCard() async throws {
             try await recordSnapshot(precision: 0.9999) {
                 let document = SnapshotTests.insuranceCardDocument
-                return Self.recognized(.other, frontImage: document.image, backImage: nil, recognizedTexts: document.recognizedTexts).0
+                return Self.recognized(.other, frontImage: document.photo, backImage: nil, recognizedTexts: document.recognizedTexts).0
             }
         }
 
@@ -116,7 +123,7 @@ extension SnapshotTests {
         @Test("A scanned payment card with no text recognized")
         func unrecognizedPaymentCard() async throws {
             try await recordSnapshot {
-                let flowController = CardScanFlowController(cardType: .payment, start: .photo(TestSupport.cardPhoto), detectedRectangles: [])
+                let flowController = CardScanFlowController(cardType: .payment, start: .photo(SnapshotTests.feanorPhoto), detectedRectangles: [])
                 let detailsViewController = CardDetailsViewController(cardType: .payment, frontImage: TestSupport.blankCardFront, backImage: nil, recognizedTexts: [])
                 flowController.pushViewController(detailsViewController, animated: false)
                 return flowController
@@ -164,7 +171,7 @@ extension SnapshotTests {
         @Test("Editing a payment card")
         func editPaymentCard() async throws {
             try await recordSnapshot {
-                try Self.edit(TestSupport.northwindCard, recognizedTexts: TestSupport.paymentRecognizedTexts)
+                try Self.edit(TestSupport.feanorCard, recognizedTexts: SnapshotTests.feanorRecognizedTexts)
             }
         }
 
@@ -173,14 +180,17 @@ extension SnapshotTests {
         @Test("Editing an identity card")
         func editIdentityCard() async throws {
             try await recordSnapshot(precision: 0.9997) {
-                try Self.edit(SnapshotTests.identityCardWithPhoto, recognizedTexts: SnapshotTests.identityRecognizedTexts)
+                try Self.edit(TestSupport.identityCard, recognizedTexts: SnapshotTests.identityRecognizedTexts)
             }
         }
 
         @Test("Editing a driving licence")
         func editDrivingLicence() async throws {
             try await recordSnapshot(precision: 0.9997) {
-                try Self.edit(SnapshotTests.drivingLicenceCard, recognizedTexts: SnapshotTests.drivingLicence.recognizedTexts)
+                try Self.edit(
+                    SnapshotTests.drivingLicenceCard,
+                    recognizedTexts: SnapshotTests.drivingLicence.recognizedTexts + SnapshotTests.drivingLicenceBack.recognizedTexts
+                )
             }
         }
 
@@ -199,7 +209,7 @@ extension SnapshotTests {
                 }
                 let editController = try Self.edit(
                     SnapshotTests.vehicleRegistrationWithBackCard,
-                    recognizedTexts: SnapshotTests.vehicleRegistration.recognizedTexts + backTexts
+                    recognizedTexts: SnapshotTests.wideVehicleRegistration.recognizedTexts + backTexts
                 )
                 editController.detailsViewController.turnOverCard(animated: false)
                 return editController
@@ -220,13 +230,13 @@ extension SnapshotTests {
             }
         }
 
-        @Test("A typed date that is not on the calendar: red, and Save waits")
+        @Test("A typed card number too short to be one: red, and Save waits")
         func editUnreadableValue() async throws {
             try await recordSnapshot(precision: 0.99) {
-                let editController = try Self.edit(SnapshotTests.identityCardWithPhoto, recognizedTexts: SnapshotTests.identityRecognizedTexts)
+                let editController = try Self.edit(TestSupport.feanorCard, recognizedTexts: SnapshotTests.feanorRecognizedTexts)
                 editController.detailsViewController.changeDraft {
-                    $0.clear(.dateOfIssue)
-                    $0.appendTyped("31.02.2020", to: .dateOfIssue)
+                    $0.clear(.cardNumber)
+                    $0.appendTyped("5168 7420", to: .cardNumber)
                 }
                 return editController
             }
@@ -235,7 +245,7 @@ extension SnapshotTests {
         @Test("Editing a card that has no back, turned over")
         func editNoBack() async throws {
             try await recordSnapshot {
-                let editController = try Self.edit(SnapshotTests.northwindCardWithoutBack, recognizedTexts: TestSupport.paymentRecognizedTexts.filter { $0.side == .front })
+                let editController = try Self.edit(SnapshotTests.feanorCardWithoutBack, recognizedTexts: SnapshotTests.feanorRecognizedTexts.filter { $0.side == .front })
                 editController.detailsViewController.turnOverCard(animated: false)
                 return editController
             }
@@ -263,19 +273,19 @@ extension SnapshotTests {
 
         @Test("The front's Replace menu")
         func editReplaceMenu() async throws {
-            try await Self.recordPhotoMenu(of: TestSupport.northwindCard, recognizedTexts: TestSupport.paymentRecognizedTexts, turnedOver: false)
+            try await Self.recordPhotoMenu(of: TestSupport.feanorCard, recognizedTexts: SnapshotTests.feanorRecognizedTexts, turnedOver: false)
         }
 
         @Test("The back's Replace menu, with Remove back")
         func editBackMenu() async throws {
-            try await Self.recordPhotoMenu(of: TestSupport.northwindCard, recognizedTexts: TestSupport.paymentRecognizedTexts, turnedOver: true)
+            try await Self.recordPhotoMenu(of: TestSupport.feanorCard, recognizedTexts: SnapshotTests.feanorRecognizedTexts, turnedOver: true)
         }
 
         /// The action sheet is drawn in the window over the edit screen, like the delete sheet.
         @Test("Discarding changes")
         func editDiscardConfirmation() async throws {
             try await recordWindowSnapshot(precision: 0.99) {
-                try Self.edit(TestSupport.northwindCard, recognizedTexts: TestSupport.paymentRecognizedTexts)
+                try Self.edit(TestSupport.feanorCard, recognizedTexts: SnapshotTests.feanorRecognizedTexts)
             } interact: { editController in
                 editController.confirmDiscard(animated: false)
                 try await TestSupport.waitUntil(

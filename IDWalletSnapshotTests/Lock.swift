@@ -13,7 +13,7 @@ extension SnapshotTests {
     /// the wallet is locked, and the cover that hides the wallet in the app switcher.
     ///
     /// The unlock button names Face ID only when the simulator has it enrolled; keep it unenrolled,
-    /// or this image changes.
+    /// or `locked` changes. `lockedFaceID` names Face ID whatever the simulator reports.
     @MainActor
     @Suite("Lock")
     struct Lock {
@@ -29,6 +29,11 @@ extension SnapshotTests {
         @Test("Locked")
         func locked() async throws {
             try await recordSnapshot { Self.lockScreen(LockScreen(isUnlocked: false)) }
+        }
+
+        @Test("Locked, on an iPhone with Face ID")
+        func lockedFaceID() async throws {
+            try await recordSnapshot { Self.lockScreen(LockScreen(isUnlocked: false, unlockMethod: .faceID)) }
         }
 
         @Test("Locked, the last unlock failed")

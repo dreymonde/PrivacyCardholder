@@ -16,7 +16,7 @@ struct WalletCardOrderTests {
         try TestSupport.seed(TestSupport.walletCards + [TestSupport.otherCard], in: database)
     }
 
-    private static let seededCardIDs: [WalletCardID] = ["northwind", "identity", "harbor", "other"]
+    private static let seededCardIDs: [WalletCardID] = ["feanor", "identity", "ha-achadot", "other"]
 
     private func walletCardIDs() throws -> [WalletCardID] {
         try database.read { db in try ReadableWalletCards().fetch(db) }.map(\.card.id)
@@ -29,9 +29,9 @@ struct WalletCardOrderTests {
     @Test func theWalletReadsCardsInTheStoredOrder() throws {
         #expect(try walletCardIDs() == Self.seededCardIDs)
 
-        try storeOrder(["other", "harbor", "northwind", "identity"])
+        try storeOrder(["other", "ha-achadot", "feanor", "identity"])
 
-        #expect(try walletCardIDs() == ["other", "harbor", "northwind", "identity"])
+        #expect(try walletCardIDs() == ["other", "ha-achadot", "feanor", "identity"])
         let sortOrders = try database.read { db in
             try WalletCard.order { $0.sortOrder }.select(\.sortOrder).fetchAll(db)
         }
@@ -39,38 +39,38 @@ struct WalletCardOrderTests {
     }
 
     @Test func aCardLeftOutComesAfterTheListedOnes() throws {
-        try storeOrder(["harbor", "northwind"])
+        try storeOrder(["ha-achadot", "feanor"])
 
-        #expect(try walletCardIDs() == ["harbor", "northwind", "identity", "other"])
+        #expect(try walletCardIDs() == ["ha-achadot", "feanor", "identity", "other"])
     }
 
     @Test func anIDWithNoStoredCardIsPassedOver() throws {
-        try storeOrder(["other", "deleted", "harbor", "northwind", "identity"])
+        try storeOrder(["other", "deleted", "ha-achadot", "feanor", "identity"])
 
-        #expect(try walletCardIDs() == ["other", "harbor", "northwind", "identity"])
+        #expect(try walletCardIDs() == ["other", "ha-achadot", "feanor", "identity"])
     }
 
     @Test func aCardAddedAfterAReorderGoesLast() throws {
-        try storeOrder(["other", "harbor", "northwind", "identity"])
+        try storeOrder(["other", "ha-achadot", "feanor", "identity"])
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "new", title: "New", cardType: .creditCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "new", cardType: .creditCard) }.execute(db)
         }
 
-        #expect(try walletCardIDs() == ["other", "harbor", "northwind", "identity", "new"])
+        #expect(try walletCardIDs() == ["other", "ha-achadot", "feanor", "identity", "new"])
     }
 
     @Test func aCardThatKeepsItsPlaceIsNotWritten() throws {
-        let updatedBefore = try database.read { db in try WalletCard.find(WalletCardID("northwind")).select(\.updatedAt).fetchOne(db) }
+        let updatedBefore = try database.read { db in try WalletCard.find(WalletCardID("feanor")).select(\.updatedAt).fetchOne(db) }
 
-        try storeOrder(["northwind", "identity", "other", "harbor"])
+        try storeOrder(["feanor", "identity", "other", "ha-achadot"])
 
-        let updatedAfter = try database.read { db in try WalletCard.find(WalletCardID("northwind")).select(\.updatedAt).fetchOne(db) }
+        let updatedAfter = try database.read { db in try WalletCard.find(WalletCardID("feanor")).select(\.updatedAt).fetchOne(db) }
         #expect(updatedBefore != nil)
         #expect(updatedAfter == updatedBefore)
     }
 
     @Test func groupByTypeKeepsTheStoredOrderWithinEachSection() throws {
-        try storeOrder(["other", "harbor", "identity", "northwind"])
+        try storeOrder(["other", "ha-achadot", "identity", "feanor"])
 
         let items = try database.read { db in try ReadableWalletCards().fetch(db) }
             .enumerated()
@@ -78,6 +78,6 @@ struct WalletCardOrderTests {
         let grouped = WalletCardSection.sections(of: items)
 
         #expect(grouped.sections.map(\.group) == [.payment, .documents, .other])
-        #expect(grouped.items.map(\.walletCard.card.id) == ["harbor", "northwind", "identity", "other"])
+        #expect(grouped.items.map(\.walletCard.card.id) == ["ha-achadot", "feanor", "identity", "other"])
     }
 }

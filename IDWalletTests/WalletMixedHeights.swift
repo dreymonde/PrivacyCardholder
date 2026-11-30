@@ -10,7 +10,7 @@ import UIKit
 @testable import IDWallet
 
 private let fillerCards = (10..<22).map { index in
-    TestSupport.walletCard(id: "payment-\(index)", title: "Card \(index)", frontImage: TestSupport.blankCardFront)
+    TestSupport.walletCard(id: "payment-\(index)", frontImage: TestSupport.blankCardFront)
 }
 
 /// Tall, wide and card-shaped cards in turn, more than a screen holds.
@@ -19,10 +19,10 @@ private let mixedCards: [WalletCardWithImagesWithTemplate] = {
     for (index, filler) in fillerCards.enumerated() {
         cards.append(filler)
         if index % 4 == 1 {
-            cards.append(TestSupport.walletCard(id: "square-\(index)", title: "Square", cardType: .vehicleRegistration, frontImage: TestSupport.plainPhoto(CGSize(width: 800, height: 800))))
+            cards.append(TestSupport.walletCard(id: "square-\(index)", cardType: .vehicleRegistration, frontImage: TestSupport.plainPhoto(CGSize(width: 800, height: 800))))
         }
         if index % 4 == 3 {
-            cards.append(TestSupport.walletCard(id: "wide-\(index)", title: "Wide", cardType: .idCard, frontImage: TestSupport.plainPhoto(CGSize(width: 900, height: 420))))
+            cards.append(TestSupport.walletCard(id: "wide-\(index)", cardType: .idCard, frontImage: TestSupport.plainPhoto(CGSize(width: 900, height: 420))))
         }
     }
     return cards
@@ -254,7 +254,6 @@ extension HostedTests {
 
         private static let passportShapedCard = TestSupport.walletCard(
             id: "passport-shaped",
-            title: "Passport",
             cardType: .passport,
             frontImage: TestSupport.plainPhoto(CGSize(width: 1250, height: 880))
         )
@@ -263,27 +262,27 @@ extension HostedTests {
         func lastCardOverATallerOne(arrangement: String) async throws {
             switch arrangement {
             case "square":
-                try await Self.openAndClose(TestSupport.northwindCard, among: [TestSupport.squareCard, TestSupport.northwindCard])
+                try await Self.openAndClose(TestSupport.feanorCard, among: [TestSupport.squareCard, TestSupport.feanorCard])
             case "passport-shaped":
-                try await Self.openAndClose(TestSupport.northwindCard, among: [Self.passportShapedCard, TestSupport.northwindCard])
+                try await Self.openAndClose(TestSupport.feanorCard, among: [Self.passportShapedCard, TestSupport.feanorCard])
             default:
-                try await Self.openAndClose(TestSupport.wideDocumentCard, among: [TestSupport.northwindCard, TestSupport.wideDocumentCard])
+                try await Self.openAndClose(TestSupport.wideDocumentCard, among: [TestSupport.feanorCard, TestSupport.wideDocumentCard])
             }
         }
 
         @Test(
             "While a card opens and closes, no card shows below a card in front of it at any moment",
-            arguments: ["square", "northwind", "harbor", "wide-document"]
+            arguments: ["square", "feanor", "ha-achadot", "wide-document"]
         )
         func noBottomShowsWhileOpeningAndClosing(openedCardID: String) async throws {
-            let cards = [TestSupport.squareCard, TestSupport.northwindCard, TestSupport.wideDocumentCard, TestSupport.harborCard]
+            let cards = [TestSupport.squareCard, TestSupport.feanorCard, TestSupport.wideDocumentCard, TestSupport.haAchadotCard]
             try await Self.openAndClose(try #require(cards.first { $0.card.id.rawValue == openedCardID }), among: cards)
         }
 
         @Test("While the wallet locks and unlocks, no card shows below a card in front of it")
         func noBottomShowsWhileTheWalletChanges() async throws {
             @Dependency(\.defaultDatabase) var database
-            let cards = [TestSupport.squareCard, TestSupport.northwindCard, TestSupport.wideDocumentCard, TestSupport.harborCard, TestSupport.otherCard]
+            let cards = [TestSupport.squareCard, TestSupport.feanorCard, TestSupport.wideDocumentCard, TestSupport.haAchadotCard, TestSupport.otherCard]
             try TestSupport.seed(cards, in: database)
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cards.count)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
@@ -305,7 +304,7 @@ extension HostedTests {
         @Test("Grouping and ungrouping cards of different heights slides them to arrangements that show no bottom")
         func groupingSlidesToArrangementsThatShowNoBottom() async throws {
             @Dependency(\.defaultDatabase) var database
-            let cards = [TestSupport.squareCard, TestSupport.northwindCard, TestSupport.wideDocumentCard, TestSupport.harborCard, TestSupport.otherCard]
+            let cards = [TestSupport.squareCard, TestSupport.feanorCard, TestSupport.wideDocumentCard, TestSupport.haAchadotCard, TestSupport.otherCard]
             try TestSupport.seed(cards, in: database)
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cards.count)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
@@ -354,8 +353,8 @@ extension HostedTests {
             @Dependency(\.defaultDatabase) var database
             var cards = Array(fillerCards.prefix(10))
             let passportPhoto = TestSupport.plainPhoto(CGSize(width: 1250, height: 880))
-            cards.insert(TestSupport.walletCard(id: "passport-a", title: "Passport", cardType: .passport, frontImage: passportPhoto), at: 2)
-            cards.insert(TestSupport.walletCard(id: "passport-b", title: "Passport", cardType: .passport, frontImage: passportPhoto), at: 10)
+            cards.insert(TestSupport.walletCard(id: "passport-a", cardType: .passport, frontImage: passportPhoto), at: 2)
+            cards.insert(TestSupport.walletCard(id: "passport-b", cardType: .passport, frontImage: passportPhoto), at: 10)
             try TestSupport.seed(cards, in: database)
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cards.count)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
@@ -431,7 +430,7 @@ extension HostedTests {
         @Test("Deleting the only card of another height leaves the others showing no bottom")
         func deletingTheOnlyTallCard() async throws {
             @Dependency(\.defaultDatabase) var database
-            let cards = [TestSupport.northwindCard, TestSupport.squareCard, TestSupport.harborCard]
+            let cards = [TestSupport.feanorCard, TestSupport.squareCard, TestSupport.haAchadotCard]
             try TestSupport.seed(cards, in: database)
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cards.count)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
@@ -446,7 +445,7 @@ extension HostedTests {
                 }
                 try await TestSupport.waitUntil({ stackView.items.count == cards.count - 1 }, "The deleted card stayed")
                 try await TestSupport.waitUntil({ !collectionView.hasRunningAnimations && !stackView.isTransitioning }, "The cards did not stop")
-                #expect(Self.deepestPeek(try Self.cardsOnScreen(in: stackView, cards: [TestSupport.northwindCard, TestSupport.harborCard], laidOut: true)).points <= 0.5)
+                #expect(Self.deepestPeek(try Self.cardsOnScreen(in: stackView, cards: [TestSupport.feanorCard, TestSupport.haAchadotCard], laidOut: true)).points <= 0.5)
                 #expect(try Self.needlessMaskCount(in: stackView) == 0)
             }
         }
@@ -457,12 +456,11 @@ extension HostedTests {
             @Dependency(\.defaultDatabase) var database
             let emptyCard = TestSupport.walletCard(
                 id: "empty",
-                title: "Driving licence",
                 cardType: .driversLicense,
                 frontImage: TestSupport.blankCardFront,
                 template: .drivingLicence(WalletDrivingLicenceTemplate())
             )
-            let cards = (cardsDifferInHeight ? [TestSupport.squareCard] : [TestSupport.northwindCard]) + [TestSupport.harborCard, emptyCard]
+            let cards = (cardsDifferInHeight ? [TestSupport.squareCard] : [TestSupport.feanorCard]) + [TestSupport.haAchadotCard, emptyCard]
             try TestSupport.seed(cards, in: database)
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cards.count)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in

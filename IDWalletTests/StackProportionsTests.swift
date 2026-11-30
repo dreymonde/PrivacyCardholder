@@ -16,7 +16,7 @@ private func walletCard(
 ) -> WalletCardWithImagesWithTemplate {
     let cardID = WalletCardID(rawValue: "card")
     return WalletCardWithImagesWithTemplate(
-        card: WalletCard(id: cardID, title: "Stored", cardType: cardType),
+        card: WalletCard(id: cardID, cardType: cardType),
         frontImage: frontSize.map { WalletCardFrontImage(cardID: cardID, full: .jpeg(TestSupport.plainPhoto(CGSize(width: 8, height: 8))), size: $0) },
         backImage: backSize.map { WalletCardBackImage(cardID: cardID, full: .jpeg(TestSupport.plainPhoto(CGSize(width: 8, height: 8))), size: $0) },
         template: template.map { WalletCardTemplate(cardID: cardID, template: $0) }

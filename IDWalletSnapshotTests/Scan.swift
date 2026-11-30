@@ -16,7 +16,7 @@ extension SnapshotTests {
             let preview = outlined ? (side == .front ? fixtures.frontCamera : fixtures.backCamera) : fixtures.desk
             let flowController = CardScanFlowController(cardType: .payment, start: .camera, cameraPreview: preview)
             if side == .back {
-                flowController.pushViewController(ScanCameraViewController(target: .side(.back), subject: .cardSide(.back), frontImage: TestSupport.cardFront, preview: preview), animated: false)
+                flowController.pushViewController(ScanCameraViewController(target: .side(.back), subject: .cardSide(.back), frontImage: TestSupport.feanorCardFront, preview: preview), animated: false)
             }
             return flowController
         }
@@ -84,14 +84,14 @@ extension SnapshotTests {
         @Test("Cropping a photo, with the card detected in it")
         func crop() async throws {
             try await recordSnapshot {
-                CardScanFlowController(cardType: .payment, start: .photo(TestSupport.cardPhoto), detectedRectangles: try SnapshotTests.scanFixtures.get().cropRectangles)
+                CardScanFlowController(cardType: .payment, start: .photo(SnapshotTests.feanorPhoto), detectedRectangles: try SnapshotTests.scanFixtures.get().cropRectangles)
             }
         }
 
         @Test("Cropping a vehicle registration's photo: Card proportions starts off")
         func cropVehicleRegistration() async throws {
             try await recordSnapshot {
-                CardScanFlowController(cardType: .vehicleRegistration, start: .photo(TestSupport.cardPhoto), detectedRectangles: try SnapshotTests.scanFixtures.get().cropRectangles)
+                CardScanFlowController(cardType: .vehicleRegistration, start: .photo(SnapshotTests.feanorPhoto), detectedRectangles: try SnapshotTests.scanFixtures.get().cropRectangles)
             }
         }
 
@@ -100,7 +100,7 @@ extension SnapshotTests {
             try await recordSnapshot {
                 CardScanFlowController(
                     cardType: .vehicleRegistration,
-                    start: .photo(TestSupport.cardPhoto),
+                    start: .photo(SnapshotTests.feanorPhoto),
                     singleSide: .back,
                     frontReferenceImage: SnapshotTests.squareRegistration.photo,
                     detectedRectangles: try SnapshotTests.scanFixtures.get().cropRectangles
@@ -115,8 +115,8 @@ extension SnapshotTests {
                 let cropViewController = ScanCropViewController(
                     target: .side(.front),
                     subject: .cardSide(.front),
-                    image: TestSupport.cardPhoto,
-                    startingOutline: .detectedInVideo(SnapshotTests.scannedSide(TestSupport.cardFront).document.quad),
+                    image: SnapshotTests.feanorPhoto,
+                    startingOutline: .detectedInVideo(SnapshotTests.scannedSide(TestSupport.feanorCardFront).document.quad),
                     focalLengthInPixels: nil,
                     secondaryAction: .retake,
                     usesCardProportions: true,
@@ -163,15 +163,15 @@ extension SnapshotTests {
         @Test("Cropping a photo already cut out to the card")
         func cropCardShapedPhoto() async throws {
             try await recordSnapshot(precision: 0.999) {
-                CardScanFlowController(cardType: .payment, start: .photo(TestSupport.cardFront), detectedRectangles: [])
+                CardScanFlowController(cardType: .payment, start: .photo(TestSupport.feanorCardFront), detectedRectangles: [])
             }
         }
 
         static func addBack(frontSource: ScanPhotoSource) -> CardScanFlowController {
-            let flowController = CardScanFlowController(cardType: .payment, start: .photo(TestSupport.cardPhoto), detectedRectangles: [])
+            let flowController = CardScanFlowController(cardType: .payment, start: .photo(SnapshotTests.feanorPhoto), detectedRectangles: [])
             let addBackViewController = ScanAddBackViewController(
                 cardTypeName: AddCardType.payment.name,
-                frontImage: TestSupport.cardFront,
+                frontImage: TestSupport.feanorCardFront,
                 frontSource: frontSource
             )
             flowController.pushViewController(addBackViewController, animated: false)
@@ -194,12 +194,12 @@ extension SnapshotTests {
         }
 
         static func review(
-            front: UIImage? = TestSupport.cardFront,
+            front: UIImage? = TestSupport.feanorCardFront,
             back: UIImage?,
             isEnhanced: Bool,
             singleSide: ScanSide? = nil
         ) throws -> CardScanFlowController {
-            let flowController = CardScanFlowController(cardType: .payment, start: .photo(TestSupport.cardPhoto), singleSide: singleSide, detectedRectangles: [])
+            let flowController = CardScanFlowController(cardType: .payment, start: .photo(SnapshotTests.feanorPhoto), singleSide: singleSide, detectedRectangles: [])
             let fixtures = try SnapshotTests.scanFixtures.get()
             let reviewViewController = ScanReviewViewController(
                 cardTypeName: AddCardType.payment.name,
@@ -215,16 +215,16 @@ extension SnapshotTests {
 
         @Test("Reviewing both sides, enhanced")
         func review() async throws {
-            try await recordSnapshot { try Self.review(back: TestSupport.cardBack, isEnhanced: true) }
+            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEnhanced: true) }
         }
 
         static func adjustments(_ group: ScanAdjustmentGroup) throws -> CardScanFlowController {
-            let flowController = try Self.review(back: TestSupport.cardBack, isEnhanced: true)
+            let flowController = try Self.review(back: TestSupport.feanorCardBack, isEnhanced: true)
             let fixtures = try SnapshotTests.scanFixtures.get()
             flowController.pushViewController(
                 ScanAdjustmentsViewController(
-                    front: TestSupport.cardFront,
-                    back: TestSupport.cardBack,
+                    front: TestSupport.feanorCardFront,
+                    back: TestSupport.feanorCardBack,
                     adjustments: .automatic,
                     selectedGroup: group,
                     previews: [.front: fixtures.enhancedFront, .back: fixtures.enhancedBack],
@@ -242,7 +242,7 @@ extension SnapshotTests {
                 let fixtures = try SnapshotTests.scanFixtures.get()
                 flowController.pushViewController(
                     ScanAdjustmentsViewController(
-                        front: TestSupport.cardFront,
+                        front: TestSupport.feanorCardFront,
                         back: nil,
                         adjustments: .automatic,
                         previews: [.front: fixtures.enhancedFront],
@@ -271,7 +271,7 @@ extension SnapshotTests {
 
         @Test("Reviewing both sides, original")
         func reviewOriginal() async throws {
-            try await recordSnapshot { try Self.review(back: TestSupport.cardBack, isEnhanced: false) }
+            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEnhanced: false) }
         }
 
         @Test("Reviewing the front, with no back")
@@ -286,7 +286,7 @@ extension SnapshotTests {
 
         @Test("Reviewing a replacement back of a stored card")
         func reviewReplacingBack() async throws {
-            try await recordSnapshot { try Self.review(front: nil, back: TestSupport.cardBack, isEnhanced: true, singleSide: .back) }
+            try await recordSnapshot { try Self.review(front: nil, back: TestSupport.feanorCardBack, isEnhanced: true, singleSide: .back) }
         }
     }
 }

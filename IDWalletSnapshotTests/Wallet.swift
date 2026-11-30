@@ -12,23 +12,12 @@ import UIKit
 @testable import IDWallet
 
 extension SnapshotTests {
-    /// The identity card's front as a photo, as a card scanned from an identity document is stored.
-    @MainActor
-    static let identityCardWithPhoto = TestSupport.walletCard(
-        id: "identity-photo",
-        title: "Identity Card",
-        cardType: .idCard,
-        frontImage: SnapshotTests.identityCardPhoto,
-        template: .identityCard(TestSupport.identityTemplate)
-    )
-
-    /// The Northwind card with no back photo saved.
-    static let northwindCardWithoutBack = TestSupport.walletCard(
-        id: "northwind-front-only",
-        title: "Northwind Bank",
+    /// The Fëanor card with no back photo saved.
+    static let feanorCardWithoutBack = TestSupport.walletCard(
+        id: "feanor-front-only",
         cardType: .creditCard,
-        frontImage: TestSupport.cardFront,
-        template: .creditCard(TestSupport.northwindTemplate)
+        frontImage: TestSupport.feanorCardFront,
+        template: .creditCard(TestSupport.feanorTemplate)
     )
 
     /// The identity card's photo, with the details of a document issued by the United Nations to a
@@ -40,9 +29,8 @@ extension SnapshotTests {
         template.nationality = .unmapped("XXA")
         return TestSupport.walletCard(
             id: "identity-unmapped",
-            title: "Travel document",
             cardType: .idCard,
-            frontImage: SnapshotTests.identityCardPhoto,
+            frontImage: TestSupport.identityCardPhoto,
             template: .identityCard(template)
         )
     }()
@@ -50,7 +38,7 @@ extension SnapshotTests {
     /// A card photographed upright: the identity card's photo turned a quarter turn, at scale 1.
     @MainActor
     static let portraitCard: WalletCardWithImagesWithTemplate = {
-        let photo = SnapshotTests.identityCardPhoto
+        let photo = TestSupport.identityCardPhoto
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let portraitPhoto = UIGraphicsImageRenderer(size: CGSize(width: photo.size.height, height: photo.size.width), format: format).image { context in
@@ -60,16 +48,15 @@ extension SnapshotTests {
         }
         return TestSupport.walletCard(
             id: "portrait",
-            title: "Identity Card",
             cardType: .idCard,
             frontImage: portraitPhoto,
             template: .identityCard(TestSupport.identityTemplate)
         )
     }()
 
-    /// A photo wider than a card: the Northwind front cut to 370 × 180's proportions, at scale 1.
+    /// A photo wider than a card: the Fëanor front cut to 370 × 180's proportions, at scale 1.
     static let wideCard: WalletCardWithImagesWithTemplate = {
-        let front = TestSupport.cardFront
+        let front = TestSupport.feanorCardFront
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let size = CGSize(width: front.size.width, height: (front.size.width * 180 / 370).rounded())
@@ -78,27 +65,50 @@ extension SnapshotTests {
         }
         return TestSupport.walletCard(
             id: "wide",
-            title: "Northwind Bank",
             cardType: .creditCard,
             frontImage: widePhoto,
-            template: .creditCard(TestSupport.northwindTemplate)
+            template: .creditCard(TestSupport.feanorTemplate)
         )
     }()
 
     static let passportCard = TestSupport.walletCard(
         id: "passport",
-        title: "Israel passport",
         cardType: .passport,
+        frontImage: SnapshotTests.passportPhotoPage,
         template: .passport(SnapshotTests.passportTemplate)
     )
+
+    /// The wallet every Wallet case starts from, in its order: the top of the stack first, the
+    /// Fëanor card in front.
+    static let defaultWalletCards = [
+        TestSupport.haAchadotCard,
+        TestSupport.identityCard,
+        passportCard,
+        insuranceCard,
+        drivingLicenceCard,
+        vehicleRegistrationCard,
+        TestSupport.feanorCard,
+    ]
+
+    /// Moves the card with `cardID` to just after the card with `predecessorID` in the stored
+    /// order.
+    static func storeOrder(moving cardID: WalletCard.ID, after predecessorID: WalletCard.ID) throws {
+        @Dependency(\.defaultDatabase) var database
+        try database.write { db in
+            var cardIDs = try WalletCard.order { ($0.sortOrder, $0.id) }.select(\.id).fetchAll(db)
+            cardIDs.removeAll { $0 == cardID }
+            let predecessorIndex = try #require(cardIDs.firstIndex(of: predecessorID))
+            cardIDs.insert(cardID, at: predecessorIndex + 1)
+            try WalletCard.storeOrder(cardIDs, in: db)
+        }
+    }
 
     /// A payment card saved from its scans with no details filled in, as Card details saves it.
     static let cardWithoutDetails = TestSupport.walletCard(
         id: "without-details",
-        title: AddCardType.payment.name,
         cardType: .creditCard,
-        frontImage: TestSupport.cardFront,
-        backImage: TestSupport.cardBack,
+        frontImage: TestSupport.feanorCardFront,
+        backImage: TestSupport.feanorCardBack,
         template: .creditCard(WalletCreditCardTemplate(
             primaryColor: HEXColorAsset(universal: HEXColor(hex: 0xF5F5F7)),
             secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0xBEBEC0)),
@@ -119,7 +129,7 @@ extension SnapshotTests {
         "Wallet",
         .dependencies {
             try $0.bootstrapUnlockedDatabase()
-            try TestSupport.seedWallet($0.defaultDatabase)
+            try TestSupport.seed(SnapshotTests.defaultWalletCards, in: $0.defaultDatabase)
         }
     )
     struct Wallet {
@@ -129,14 +139,14 @@ extension SnapshotTests {
             let stackViewController = WalletCardStackUIViewController()
             stackViewController.animatesFirstAppearance = false
             try await TestSupport.waitUntil(
-                { stackViewController.cards.count == TestSupport.walletCards.count },
+                { stackViewController.cards.count == SnapshotTests.defaultWalletCards.count },
                 "The stack did not load the seeded cards"
             )
             return WalletNavigationController(stackViewController: stackViewController)
         }
 
         static func opened(_ card: WalletCardWithImagesWithTemplate) async throws -> WalletCardStackUIViewController {
-            let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
+            let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
             _ = try TestSupport.open(card, in: stackViewController)
             return stackViewController
         }
@@ -146,7 +156,7 @@ extension SnapshotTests {
         @Test("The stack, unlocked")
         func stack() async throws {
             try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count))
             }
         }
 
@@ -154,7 +164,7 @@ extension SnapshotTests {
         @Test("The header menu")
         func headerMenu() async throws {
             try await recordWindowSnapshot(precision: 0.95) {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count))
             } interact: { navigationController in
                 navigationController.view.layoutIfNeeded()
                 let stackView = try #require(navigationController.stackViewController.view)
@@ -164,7 +174,7 @@ extension SnapshotTests {
             }
         }
 
-        static let reorderCards = TestSupport.walletCards + [TestSupport.otherCard, SnapshotTests.passportCard]
+        static let reorderCards = SnapshotTests.defaultWalletCards
 
         @Test("Reorder, as it opens")
         func reorderCards() async throws {
@@ -204,9 +214,9 @@ extension SnapshotTests {
 
         @Test("The header menu with Archive, once a card is archived")
         func headerMenuWithArchive() async throws {
-            try Self.archive([TestSupport.harborCard])
+            try Self.archive([TestSupport.haAchadotCard])
             try await recordWindowSnapshot(precision: 0.95) {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count - 1))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count - 1))
             } interact: { navigationController in
                 navigationController.view.layoutIfNeeded()
                 let stackView = try #require(navigationController.stackViewController.view)
@@ -227,13 +237,13 @@ extension SnapshotTests {
 
         @Test("The archive, with two cards")
         func archive() async throws {
-            try Self.archive([TestSupport.northwindCard, TestSupport.identityCard])
+            try Self.archive([TestSupport.feanorCard, TestSupport.identityCard])
             try await recordSnapshot { try await Self.archiveSheet(cardCount: 2) }
         }
 
         @Test("An archived card on its page, under the archive's bar")
         func archivedCardPage() async throws {
-            try Self.archive([TestSupport.northwindCard, TestSupport.identityCard])
+            try Self.archive([TestSupport.feanorCard, TestSupport.identityCard])
             try await recordSnapshot {
                 let navigationController = try await Self.archiveSheet(cardCount: 2)
                 let stackViewController = navigationController.stackViewController
@@ -249,10 +259,10 @@ extension SnapshotTests {
         @Test("Confirming that a card goes to the archive")
         func archiveConfirmation() async throws {
             try await recordWindowSnapshot(precision: 0.99) {
-                try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
+                try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
             } interact: { stackViewController in
-                _ = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
-                stackViewController.confirmArchive(TestSupport.northwindCard.card, animated: false)
+                _ = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
+                stackViewController.confirmArchive(TestSupport.feanorCard, animated: false)
                 try await TestSupport.waitUntil(
                     {
                         guard let alert = stackViewController.presentedViewController else {
@@ -268,7 +278,7 @@ extension SnapshotTests {
         @Test("Grid")
         func grid() async throws {
             try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count, viewMode: .grid))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count, viewMode: .grid))
             }
         }
 
@@ -278,56 +288,37 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.portraitCard, SnapshotTests.wideCard], in: database)
             try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 2, viewMode: .grid))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 2, viewMode: .grid))
             }
-        }
-
-        static func gridWithPassport() async throws -> WalletNavigationController {
-            WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1, viewMode: .grid))
-        }
-
-        @Test("Grid with a passport, its page fitted in its slot")
-        func gridWithPassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
-            try await recordSnapshot { try await Self.gridWithPassport() }
         }
 
         @Test("Grid with a passport, 320 points wide")
         func gridWithPassport320() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
-            try await recordSnapshot(on: .iPhoneSEDisplayZoom) { try await Self.gridWithPassport() }
+            try await recordSnapshot(on: .iPhoneSEDisplayZoom) {
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count, viewMode: .grid))
+            }
         }
 
         @Test("List")
         func list() async throws {
             try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count, viewMode: .list))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count, viewMode: .list))
             }
         }
 
-        @Test("List with a passport")
-        func listWithPassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
-            try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1, viewMode: .list))
-            }
-        }
-
-        /// A square card and a wide one after the seeded three, then a card-shaped one, so the
-        /// square is not last.
-        static let mixedProportionCards = [SnapshotTests.squareRegistrationCard, SnapshotTests.vehicleRegistrationCard, SnapshotTests.drivingLicenceCard]
+        /// A square card after the passport, so it sits between a passport and a wide card and is
+        /// not last, in the stack and in Documents.
+        static let mixedProportionCards = [SnapshotTests.squareRegistrationCard]
 
         static func seedMixedProportions() throws {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed(mixedProportionCards, in: database)
+            try SnapshotTests.storeOrder(moving: SnapshotTests.squareRegistrationCard.card.id, after: SnapshotTests.passportCard.card.id)
         }
 
         static func mixedProportions(isGroupedByType: Bool = false) async throws -> WalletNavigationController {
             WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(
-                cardCount: TestSupport.walletCards.count + mixedProportionCards.count,
+                cardCount: SnapshotTests.defaultWalletCards.count + mixedProportionCards.count,
                 isGroupedByType: isGroupedByType
             ))
         }
@@ -355,19 +346,17 @@ extension SnapshotTests {
 
         @Test("The stack, grouped by type, a square card in the middle of Documents")
         func stackGroupedMixedProportions() async throws {
-            @Dependency(\.defaultDatabase) var database
             try Self.seedMixedProportions()
-            try TestSupport.seed([TestSupport.otherCard], in: database)
             try await recordSnapshot {
                 WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(
-                    cardCount: TestSupport.walletCards.count + Self.mixedProportionCards.count + 1,
+                    cardCount: SnapshotTests.defaultWalletCards.count + Self.mixedProportionCards.count,
                     isGroupedByType: true
                 ))
             }
         }
 
         static func openedSquareCard(on configuration: ViewImageConfig) async throws -> WalletCardStackUIViewController {
-            let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + mixedProportionCards.count)
+            let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + mixedProportionCards.count)
             _ = try TestSupport.open(SnapshotTests.squareRegistrationCard, in: stackViewController, size: try #require(configuration.size))
             return stackViewController
         }
@@ -401,7 +390,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.portraitCard, SnapshotTests.wideCard], in: database)
             try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 2))
+                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 2))
             }
         }
 
@@ -410,7 +399,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.portraitCard], in: database)
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 1)
                 _ = try TestSupport.open(SnapshotTests.portraitCard, in: stackViewController)
                 return WalletNavigationController(stackViewController: stackViewController)
             }
@@ -421,7 +410,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.portraitCard], in: database)
             try await recordSnapshot {
-                try await TestSupport.cardPage(SnapshotTests.portraitCard, cardCount: TestSupport.walletCards.count + 1)
+                try await TestSupport.cardPage(SnapshotTests.portraitCard, cardCount: SnapshotTests.defaultWalletCards.count + 1)
             }
         }
 
@@ -431,7 +420,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.vehicleRegistrationWithBackCard], in: database)
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 1)
                 let stackView = try TestSupport.open(SnapshotTests.vehicleRegistrationWithBackCard, in: stackViewController)
                 stackView.turnOverSelectedCard(animated: false)
                 return WalletNavigationController(stackViewController: stackViewController)
@@ -441,9 +430,15 @@ extension SnapshotTests {
         /// The card as the wallet reads it, with its photos' sizes, which the database works out.
         static func stored(_ card: WalletCardWithImagesWithTemplate) async throws -> WalletCardWithImagesWithTemplate {
             @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([card], in: database)
             let cards = try await database.read { db in try ReadableWalletCards().fetch(db) }
             return try #require(cards.first { $0.card.id == card.card.id })
+        }
+
+        /// A card added to the default wallet, as the wallet reads it.
+        static func added(_ card: WalletCardWithImagesWithTemplate) async throws -> WalletCardWithImagesWithTemplate {
+            @Dependency(\.defaultDatabase) var database
+            try TestSupport.seed([card], in: database)
+            return try await stored(card)
         }
 
         @Test("A vehicle registration full screen, at its own proportions")
@@ -454,19 +449,19 @@ extension SnapshotTests {
 
         @Test("A square card full screen")
         func fullScreenSquareCard() async throws {
-            let card = try await Self.stored(SnapshotTests.squareRegistrationCard)
+            let card = try await Self.added(SnapshotTests.squareRegistrationCard)
             try await recordSnapshot { Self.fullScreen(card, side: .front) }
         }
 
         @Test("An other card of any shape full screen, upright as it was stored")
         func fullScreenOtherCardAnyShape() async throws {
-            let card = try await Self.stored(SnapshotTests.certificateCard)
+            let card = try await Self.added(SnapshotTests.certificateCard)
             try await recordSnapshot { Self.fullScreen(card, side: .front) }
         }
 
         @Test("A vehicle registration full screen, both sides, the back of other proportions")
         func fullScreenVehicleRegistrationBoth() async throws {
-            let card = try await Self.stored(SnapshotTests.vehicleRegistrationWithBackCard)
+            let card = try await Self.added(SnapshotTests.vehicleRegistrationWithBackCard)
             try await recordSnapshot { Self.fullScreen(card, side: .both) }
         }
 
@@ -475,68 +470,31 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             let squareWithBack = TestSupport.walletCard(
                 id: "square-registration-back",
-                title: "Skoda Octavia",
                 cardType: .vehicleRegistration,
                 frontImage: SnapshotTests.squareRegistration.photo,
                 backImage: SnapshotTests.squareRegistration.photo
             )
-            let card = try await Self.stored(squareWithBack)
+            let card = try await Self.added(squareWithBack)
             try await recordSnapshot { Self.fullScreen(card, side: .both) }
         }
 
         @Test("A vehicle registration on its page")
         func vehicleRegistrationPage() async throws {
-            try Self.seedLicenceAndRegistration()
             try await recordSnapshot {
-                try await TestSupport.cardPage(SnapshotTests.vehicleRegistrationCard, cardCount: TestSupport.walletCards.count + 2)
+                try await TestSupport.cardPage(SnapshotTests.vehicleRegistrationCard, cardCount: SnapshotTests.defaultWalletCards.count)
             }
-        }
-
-        static func seedLicenceAndRegistration() throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.drivingLicenceCard, SnapshotTests.vehicleRegistrationCard], in: database)
-        }
-
-        static func withLicenceAndRegistration(_ viewMode: WalletViewMode, isGroupedByType: Bool = false) async throws -> WalletNavigationController {
-            WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(
-                cardCount: TestSupport.walletCards.count + 2,
-                viewMode: viewMode,
-                isGroupedByType: isGroupedByType
-            ))
-        }
-
-        @Test("Grid with a driving licence and a vehicle registration")
-        func gridWithLicenceAndRegistration() async throws {
-            try Self.seedLicenceAndRegistration()
-            try await recordSnapshot { try await Self.withLicenceAndRegistration(.grid) }
-        }
-
-        @Test("List, grouped by type, with a driving licence and a vehicle registration in Documents")
-        func listGroupedWithLicenceAndRegistration() async throws {
-            try Self.seedLicenceAndRegistration()
-            try await recordSnapshot { try await Self.withLicenceAndRegistration(.list, isGroupedByType: true) }
         }
 
         @Test("A vehicle registration opened on its details")
         func openedVehicleRegistration() async throws {
-            try Self.seedLicenceAndRegistration()
-            try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 2)
-                _ = try TestSupport.open(SnapshotTests.vehicleRegistrationCard, in: stackViewController)
-                return WalletNavigationController(stackViewController: stackViewController)
-            }
+            try await recordSnapshot { WalletNavigationController(stackViewController: try await Self.opened(SnapshotTests.vehicleRegistrationCard)) }
         }
 
-        /// The seeded cards are stored payment, document, payment; grouped, both payment cards come
-        /// first, and the card of no listed type gets a section of its own.
-        static func seedOtherCard() throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([TestSupport.otherCard], in: database)
-        }
-
+        /// The default wallet starts and ends with a payment card; grouped, both payment cards come
+        /// first, and the Ezra card, of no listed type, gets a section of its own.
         static func grouped(_ viewMode: WalletViewMode) async throws -> WalletNavigationController {
             WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(
-                cardCount: TestSupport.walletCards.count + 1,
+                cardCount: SnapshotTests.defaultWalletCards.count,
                 viewMode: viewMode,
                 isGroupedByType: true
             ))
@@ -544,7 +502,6 @@ extension SnapshotTests {
 
         @Test("The stack, grouped by type")
         func stackGrouped() async throws {
-            try Self.seedOtherCard()
             try await recordSnapshot {
                 try await Self.grouped(.stack)
             }
@@ -553,14 +510,8 @@ extension SnapshotTests {
         /// The passport is the last card in Documents, so the section ends below its whole page.
         @Test("The stack, grouped by type, with a passport last in Documents")
         func stackGroupedWithPassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([TestSupport.otherCard, SnapshotTests.passportCard], in: database)
-            try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(
-                    cardCount: TestSupport.walletCards.count + 2,
-                    isGroupedByType: true
-                ))
-            }
+            try SnapshotTests.storeOrder(moving: SnapshotTests.passportCard.card.id, after: SnapshotTests.vehicleRegistrationCard.card.id)
+            try await recordSnapshot { try await Self.grouped(.stack) }
         }
 
         @Test("The stack, grouped by type, scrolled so a heading passes over the cards above it")
@@ -584,7 +535,6 @@ extension SnapshotTests {
 
         @Test("Grid, grouped by type")
         func gridGrouped() async throws {
-            try Self.seedOtherCard()
             try await recordSnapshot {
                 try await Self.grouped(.grid)
             }
@@ -592,20 +542,19 @@ extension SnapshotTests {
 
         @Test("List, grouped by type")
         func listGrouped() async throws {
-            try Self.seedOtherCard()
             try await recordSnapshot {
                 try await Self.grouped(.list)
             }
         }
 
-        /// The two sample other cards after the seeded ones.
+        /// The vaccination certificate after the default wallet, whose other card is the Ezra card.
         static func seedOtherCards() throws {
             @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.insuranceCard, SnapshotTests.certificateCard], in: database)
+            try TestSupport.seed([SnapshotTests.certificateCard], in: database)
         }
 
         static func withOtherCards(_ viewMode: WalletViewMode, isGroupedByType: Bool) async throws -> WalletCardStackUIViewController {
-            try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 2, viewMode: viewMode, isGroupedByType: isGroupedByType)
+            try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 1, viewMode: viewMode, isGroupedByType: isGroupedByType)
         }
 
         @Test("List, grouped by type, other cards under Other cards with their numbers")
@@ -626,7 +575,7 @@ extension SnapshotTests {
 
         /// The Stack cuts every card but a passport to a card's proportions, an other card of any
         /// shape among them.
-        @Test("The stack with other cards, one card-shaped and one of any shape")
+        @Test("The stack with two other cards of any shape")
         func stackOtherCards() async throws {
             try Self.seedOtherCards()
             try await recordSnapshot {
@@ -654,39 +603,35 @@ extension SnapshotTests {
 
         @Test("An other card's page")
         func cardPageOther() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.insuranceCard], in: database)
             try await recordSnapshot {
-                try await TestSupport.cardPage(SnapshotTests.insuranceCard, cardCount: TestSupport.walletCards.count + 1)
+                try await TestSupport.cardPage(SnapshotTests.insuranceCard, cardCount: SnapshotTests.defaultWalletCards.count)
             }
         }
 
         @Test("A payment card's page")
         func cardPagePayment() async throws {
-            try await recordSnapshot { try await TestSupport.cardPage(TestSupport.northwindCard) }
+            try await recordSnapshot { try await TestSupport.cardPage(TestSupport.feanorCard, cardCount: SnapshotTests.defaultWalletCards.count) }
         }
 
         @Test("An identity card's page")
         func cardPageIdentity() async throws {
-            try await recordSnapshot { try await TestSupport.cardPage(TestSupport.identityCard) }
+            try await recordSnapshot { try await TestSupport.cardPage(TestSupport.identityCard, cardCount: SnapshotTests.defaultWalletCards.count) }
         }
 
         /// Turn over is dimmed: there is no back to turn to.
         @Test("The page of a card with no back photo")
         func cardPageNoBack() async throws {
             @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.northwindCardWithoutBack], in: database)
+            try TestSupport.seed([SnapshotTests.feanorCardWithoutBack], in: database)
             try await recordSnapshot {
-                try await TestSupport.cardPage(SnapshotTests.northwindCardWithoutBack, cardCount: TestSupport.walletCards.count + 1)
+                try await TestSupport.cardPage(SnapshotTests.feanorCardWithoutBack, cardCount: SnapshotTests.defaultWalletCards.count + 1)
             }
         }
 
         @Test("A passport's page, its photo page at the full width")
         func cardPagePassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
             try await recordSnapshot {
-                try await TestSupport.cardPage(SnapshotTests.passportCard, cardCount: TestSupport.walletCards.count + 1)
+                try await Self.passportCardPage(SnapshotTests.passportCard, pageCount: 1, cardCount: SnapshotTests.defaultWalletCards.count)
             }
         }
 
@@ -714,7 +659,6 @@ extension SnapshotTests {
         /// The headings leave with the header card; the other sections' cards join the pile.
         @Test("Grouped by type, a card opened on its details")
         func openedCardGrouped() async throws {
-            try Self.seedOtherCard()
             try await recordSnapshot {
                 let navigationController = try await Self.grouped(.stack)
                 _ = try TestSupport.open(TestSupport.identityCard, in: navigationController.stackViewController)
@@ -736,8 +680,8 @@ extension SnapshotTests {
         )
         func emptyStackWithArchive() async throws {
             @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([TestSupport.northwindCard], in: database)
-            try Self.archive([TestSupport.northwindCard])
+            try TestSupport.seed([TestSupport.feanorCard], in: database)
+            try Self.archive([TestSupport.feanorCard])
             try await recordSnapshot {
                 let stackViewController = try await TestSupport.unlockedStack(cardCount: 0)
                 try await TestSupport.waitUntil(
@@ -754,23 +698,22 @@ extension SnapshotTests {
 
         @Test("A payment card opened on its details")
         func openedPaymentCard() async throws {
-            try await recordSnapshot { WalletNavigationController(stackViewController: try await Self.opened(TestSupport.northwindCard)) }
+            try await recordSnapshot { WalletNavigationController(stackViewController: try await Self.opened(TestSupport.feanorCard)) }
         }
 
         @Test("A card opened on its details, a long value on two lines")
         func openedCardLongValue() async throws {
             @Dependency(\.defaultDatabase) var database
-            var template = TestSupport.northwindTemplate
+            var template = TestSupport.feanorTemplate
             template.cardholderName = "ALEXANDRA CHARLOTTE MONTGOMERY-WINTERBOURNE"
             let card = TestSupport.walletCard(
                 id: "long-value",
-                title: "Northwind Bank",
-                frontImage: TestSupport.cardFront,
+                frontImage: TestSupport.feanorCardFront,
                 template: .creditCard(template)
             )
             try TestSupport.seed([card], in: database)
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 1)
                 _ = try TestSupport.open(card, in: stackViewController)
                 return WalletNavigationController(stackViewController: stackViewController)
             }
@@ -781,45 +724,42 @@ extension SnapshotTests {
             try await recordSnapshot { try await Self.opened(TestSupport.identityCard) }
         }
 
+        @Test("A driving licence opened on its details")
+        func openedDrivingLicence() async throws {
+            try await recordSnapshot { try await Self.opened(SnapshotTests.drivingLicenceCard) }
+        }
+
         @Test("An identity card whose countries are codes no country has, shown as printed")
         func openedIdentityCardUnmappedCountries() async throws {
             @Dependency(\.defaultDatabase) var database
             try TestSupport.seed([SnapshotTests.identityCardWithUnmappedCountries], in: database)
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count + 1)
                 _ = try TestSupport.open(SnapshotTests.identityCardWithUnmappedCountries, in: stackViewController)
                 return stackViewController
             }
         }
 
-        @Test("The stack with a passport, its photo page whole")
-        func stackWithPassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
-            try await recordSnapshot {
-                WalletNavigationController(stackViewController: try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1))
-            }
-        }
-
         @Test("A passport opened on its details")
         func openedPassport() async throws {
-            @Dependency(\.defaultDatabase) var database
-            try TestSupport.seed([SnapshotTests.passportCard], in: database)
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
-                _ = try TestSupport.open(SnapshotTests.passportCard, in: stackViewController)
-                return stackViewController
+                try await Self.openedPassport(SnapshotTests.passportCard, pageCount: 1, cardCount: SnapshotTests.defaultWalletCards.count)
             }
         }
 
-        /// The passport opened on its photo page or another page, once its pages and their photos
+        /// A passport opened on its photo page or another page, once its pages and their photos
         /// have loaded.
-        static func openedPassportWithPages(showingPage pageIndex: Int) async throws -> WalletCardStackUIViewController {
-            let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count + 1)
+        static func openedPassport(
+            _ walletCard: WalletCardWithImagesWithTemplate = SnapshotTests.passportWithPagesCard,
+            pageCount: Int = SnapshotTests.passportExtraPages.count + 1,
+            cardCount: Int = SnapshotTests.defaultWalletCards.count + 1,
+            showingPage pageIndex: Int = 0
+        ) async throws -> WalletCardStackUIViewController {
+            let stackViewController = try await TestSupport.unlockedStack(cardCount: cardCount)
             try await SnapshotTests.shown(stackViewController) { stackViewController, _ in
-                let stackView = try TestSupport.open(SnapshotTests.passportWithPagesCard, in: stackViewController)
+                let stackView = try TestSupport.open(walletCard, in: stackViewController)
                 try await TestSupport.waitUntil(
-                    { stackView.selectedPassportPages?.pageCount == SnapshotTests.passportExtraPages.count + 1 },
+                    { stackView.selectedPassportPages?.pageCount == pageCount },
                     "The passport's pages did not load"
                 )
                 stackView.selectedPassportPages?.showPage(at: pageIndex, animated: false)
@@ -835,7 +775,7 @@ extension SnapshotTests {
         func openedPassportWithPages() async throws {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database)
-            try await recordSnapshot { try await Self.openedPassportWithPages(showingPage: 0) }
+            try await recordSnapshot { try await Self.openedPassport() }
         }
 
         /// No card stands in the wallet, a passport's photo page included: the page and its
@@ -844,14 +784,14 @@ extension SnapshotTests {
         func openedPassportStandingPhotoPage() async throws {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database, card: SnapshotTests.passportWithStandingPhotoPageCard)
-            try await recordSnapshot { try await Self.openedPassportWithPages(showingPage: 0) }
+            try await recordSnapshot { try await Self.openedPassport() }
         }
 
         @Test("A passport opened on its visa, a portrait page on a panel the photo page's size")
         func openedPassportVisaPage() async throws {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database)
-            try await recordSnapshot { try await Self.openedPassportWithPages(showingPage: 3) }
+            try await recordSnapshot { try await Self.openedPassport(showingPage: 3) }
         }
 
         @Test("An opened passport's + menu, the kinds of page it adds")
@@ -859,7 +799,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database)
             try await recordWindowSnapshot(precision: 0.95) {
-                try await Self.openedPassportWithPages(showingPage: 0)
+                try await Self.openedPassport()
             } interact: { stackViewController in
                 stackViewController.view.layoutIfNeeded()
                 let button = try #require(stackViewController.view.descendants(of: UIButton.self).first { $0.accessibilityLabel == "Add page" })
@@ -868,20 +808,27 @@ extension SnapshotTests {
             }
         }
 
+        /// A passport's page, once its pages and their photos have loaded.
+        static func passportCardPage(
+            _ walletCard: WalletCardWithImagesWithTemplate = SnapshotTests.passportWithPagesCard,
+            pageCount: Int = SnapshotTests.passportExtraPages.count + 1,
+            cardCount: Int = SnapshotTests.defaultWalletCards.count + 1
+        ) async throws -> WalletNavigationController {
+            let navigationController = try await TestSupport.cardPage(walletCard, cardCount: cardCount)
+            let page = try #require(navigationController.topViewController as? WalletCardPageViewController)
+            page.loadViewIfNeeded()
+            try await TestSupport.waitUntil(
+                { page.passportPages?.pageCount == pageCount && page.passportPages?.hasImages == true },
+                "The passport's pages did not load"
+            )
+            return navigationController
+        }
+
         @Test("A passport with pages on its page, the strip under it")
         func cardPagePassportWithPages() async throws {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database)
-            try await recordSnapshot {
-                let navigationController = try await TestSupport.cardPage(SnapshotTests.passportWithPagesCard, cardCount: TestSupport.walletCards.count + 1)
-                let page = try #require(navigationController.topViewController as? WalletCardPageViewController)
-                page.loadViewIfNeeded()
-                try await TestSupport.waitUntil(
-                    { page.passportPages?.pageCount == SnapshotTests.passportExtraPages.count + 1 && page.passportPages?.hasImages == true },
-                    "The passport's pages did not load"
-                )
-                return navigationController
-            }
+            try await recordSnapshot { try await Self.passportCardPage() }
         }
 
         @Test("A passport's + menu on its page")
@@ -889,14 +836,7 @@ extension SnapshotTests {
             @Dependency(\.defaultDatabase) var database
             try SnapshotTests.seedPassportWithPages(in: database)
             try await recordWindowSnapshot(precision: 0.95) {
-                let navigationController = try await TestSupport.cardPage(SnapshotTests.passportWithPagesCard, cardCount: TestSupport.walletCards.count + 1)
-                let page = try #require(navigationController.topViewController as? WalletCardPageViewController)
-                page.loadViewIfNeeded()
-                try await TestSupport.waitUntil(
-                    { page.passportPages?.pageCount == SnapshotTests.passportExtraPages.count + 1 && page.passportPages?.hasImages == true },
-                    "The passport's pages did not load"
-                )
-                return navigationController
+                try await Self.passportCardPage()
             } interact: { navigationController in
                 navigationController.view.layoutIfNeeded()
                 let button = try #require(navigationController.view.descendants(of: UIButton.self).first { $0.accessibilityLabel == "Add page" })
@@ -911,9 +851,9 @@ extension SnapshotTests {
         func openedCardAfterEdit() async throws {
             @Dependency(\.defaultDatabase) var database
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
-                let stackView = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
-                let editableCard = try #require(EditableWalletCard(TestSupport.northwindCard))
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
+                let stackView = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
+                let editableCard = try #require(EditableWalletCard(TestSupport.feanorCard))
                 var draft = CardDetailsDraft(editing: editableCard)
                 draft.clear(.bank)
                 draft.appendTyped("Contoso", to: .bank)
@@ -922,7 +862,7 @@ extension SnapshotTests {
                 try draft.saveEdit(of: editableCard, frontImage: nil, backEdit: .unchanged, in: database)
                 try await TestSupport.waitUntil(
                     {
-                        stackView.items.first { $0.walletCard.card.id == editableCard.card.id }?.walletCard.card.title == "Contoso debit"
+                        stackView.items.first { $0.walletCard.card.id == editableCard.card.id }?.walletCard.title == "Contoso"
                             && !stackView.hasRunningAnimations
                     },
                     "The stack did not show the saved card"
@@ -935,9 +875,9 @@ extension SnapshotTests {
         @Test("An opened card's menu")
         func openedCardMenu() async throws {
             try await recordWindowSnapshot(precision: 0.95) {
-                try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
+                try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
             } interact: { stackViewController in
-                let stackView = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
+                let stackView = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
                 let button = try #require(stackView.descendants(of: UIButton.self).first { $0.showsMenuAsPrimaryAction && $0.superview === stackView })
                 let window = try #require(stackViewController.view.window)
                 try await SnapshotTests.presentMenu(of: button, in: window)
@@ -947,8 +887,8 @@ extension SnapshotTests {
         @Test("A payment card opened on its details, turned over")
         func openedPaymentCardTurnedOver() async throws {
             try await recordSnapshot {
-                let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
-                try TestSupport.open(TestSupport.northwindCard, in: stackViewController).turnOverSelectedCard(animated: false)
+                let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
+                try TestSupport.open(TestSupport.feanorCard, in: stackViewController).turnOverSelectedCard(animated: false)
                 return stackViewController
             }
         }
@@ -957,8 +897,8 @@ extension SnapshotTests {
 
         /// In a narrower tray the buttons' titles shrink together, so the longest, "Show front", fits.
         static func openedPaymentCard(on configuration: ViewImageConfig, turnedOver: Bool) async throws -> WalletCardStackUIViewController {
-            let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
-            let stackView = try TestSupport.open(TestSupport.northwindCard, in: stackViewController, size: try #require(configuration.size))
+            let stackViewController = try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
+            let stackView = try TestSupport.open(TestSupport.feanorCard, in: stackViewController, size: try #require(configuration.size))
             if turnedOver {
                 stackView.turnOverSelectedCard(animated: false)
             }
@@ -966,7 +906,7 @@ extension SnapshotTests {
         }
 
         static func paymentCardPage(turnedOver: Bool) async throws -> WalletNavigationController {
-            let navigationController = try await TestSupport.cardPage(TestSupport.northwindCard)
+            let navigationController = try await TestSupport.cardPage(TestSupport.feanorCard, cardCount: SnapshotTests.defaultWalletCards.count)
             if turnedOver {
                 let page = try #require(navigationController.topViewController as? WalletCardPageViewController)
                 page.loadViewIfNeeded()
@@ -1038,13 +978,13 @@ extension SnapshotTests {
             "A card with no back, opened: Turn over is disabled",
             .dependencies {
                 try $0.bootstrapUnlockedDatabase()
-                try TestSupport.seed([SnapshotTests.northwindCardWithoutBack], in: $0.defaultDatabase)
+                try TestSupport.seed([SnapshotTests.feanorCardWithoutBack], in: $0.defaultDatabase)
             }
         )
         func openedCardWithoutBack() async throws {
             try await recordSnapshot {
                 let stackViewController = try await TestSupport.unlockedStack(cardCount: 1)
-                let stackView = try TestSupport.open(SnapshotTests.northwindCardWithoutBack, in: stackViewController)
+                let stackView = try TestSupport.open(SnapshotTests.feanorCardWithoutBack, in: stackViewController)
                 stackView.turnOverSelectedCard(animated: false)
                 return stackViewController
             }
@@ -1059,7 +999,7 @@ extension SnapshotTests {
         func copyToast() async throws {
             try await recordSnapshot {
                 try TestSupport.storeSettings(viewMode: .stack)
-                let cardNumber = try #require(WalletCardDetailField.fields(for: TestSupport.northwindCard).first)
+                let cardNumber = try #require(WalletCardDetailField.fields(for: TestSupport.feanorCard).first)
                 let hostingController = UIHostingController(rootView: UnlockedWallet(
                     isLocked: false,
                     animatesFirstAppearance: false,
@@ -1070,10 +1010,10 @@ extension SnapshotTests {
                     let stackView = try #require(hostingController.view.descendants(of: WalletCardStackUIView.self).first)
                     let stackViewController = try #require(stackView.next as? WalletCardStackUIViewController)
                     try await TestSupport.waitUntil(
-                        { stackViewController.cards.count == TestSupport.walletCards.count },
+                        { stackViewController.cards.count == SnapshotTests.defaultWalletCards.count },
                         "The stack did not load the seeded cards"
                     )
-                    _ = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
+                    _ = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
                     return hostingController
                 }
             }
@@ -1087,10 +1027,10 @@ extension SnapshotTests {
         @Test("Confirming a card's deletion")
         func deleteConfirmation() async throws {
             try await recordWindowSnapshot(precision: 0.99) {
-                try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
+                try await TestSupport.unlockedStack(cardCount: SnapshotTests.defaultWalletCards.count)
             } interact: { stackViewController in
-                _ = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
-                stackViewController.confirmDelete(TestSupport.northwindCard.card, animated: false)
+                _ = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
+                stackViewController.confirmDelete(TestSupport.feanorCard, animated: false)
                 try await TestSupport.waitUntil(
                     {
                         guard let alert = stackViewController.presentedViewController else {
@@ -1111,34 +1051,34 @@ extension SnapshotTests {
 
         @Test("A card's photo full screen, front")
         func fullScreenFront() async throws {
-            try await recordSnapshot { Self.fullScreen(TestSupport.northwindCard, side: .front) }
+            try await recordSnapshot { Self.fullScreen(TestSupport.feanorCard, side: .front) }
         }
 
         @Test("A card's photo full screen, back")
         func fullScreenBack() async throws {
-            try await recordSnapshot { Self.fullScreen(TestSupport.northwindCard, side: .back) }
+            try await recordSnapshot { Self.fullScreen(TestSupport.feanorCard, side: .back) }
         }
 
         /// The faces' rounded corners, drawn in perspective, come out a shade differently from run
         /// to run in a few pixels.
         @Test("A card's photos full screen, both sides")
         func fullScreenBoth() async throws {
-            try await recordSnapshot(precision: 0.9999) { Self.fullScreen(TestSupport.northwindCard, side: .both) }
+            try await recordSnapshot(precision: 0.9999) { Self.fullScreen(TestSupport.feanorCard, side: .both) }
         }
 
         @Test("A card's photo full screen, with no back")
         func fullScreenWithoutBack() async throws {
-            try await recordSnapshot { Self.fullScreen(TestSupport.walletCard(frontImage: TestSupport.cardFront), side: .front) }
+            try await recordSnapshot { Self.fullScreen(TestSupport.walletCard(frontImage: TestSupport.feanorCardFront), side: .front) }
         }
 
         @Test("A template card full screen")
         func fullScreenTemplate() async throws {
-            try await recordSnapshot { Self.fullScreen(TestSupport.identityCard, side: .front) }
+            try await recordSnapshot { Self.fullScreen(SnapshotTests.Cards.identityCard, side: .front) }
         }
 
         @Test("A template passport full screen: its photo page alone, with no page pop-up")
         func presentPassportTemplate() async throws {
-            try await recordSnapshot { Self.fullScreen(SnapshotTests.passportCard, side: .front) }
+            try await recordSnapshot { Self.fullScreen(SnapshotTests.Cards.passport, side: .front) }
         }
 
         /// Present for the seeded passport with pages, opened on `pageIndex`, once that page and its

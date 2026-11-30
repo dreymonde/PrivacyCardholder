@@ -26,7 +26,7 @@ private func walletCard(
 ) -> WalletCardWithImagesWithTemplate {
     let cardID = WalletCardID(rawValue: id)
     return WalletCardWithImagesWithTemplate(
-        card: WalletCard(id: cardID, title: "Stored", cardType: .creditCard),
+        card: WalletCard(id: cardID, cardType: .creditCard),
         frontImage: frontImage.map { WalletCardFrontImage(cardID: cardID, full: .jpeg($0)) },
         backImage: backImage.map { WalletCardBackImage(cardID: cardID, full: .jpeg($0)) },
         template: WalletCardTemplate(cardID: cardID, template: template)
@@ -61,9 +61,9 @@ private let identityTemplate = WalletIdentityCardTemplate(
     fullName: "ALEX MORGAN",
     sex: "F",
     nationality: .region(Locale.Region("US")),
-    dateOfBirth: Day(string: "08-08-1988"),
-    dateOfIssue: Day(string: "20-08-2020"),
-    dateOfExpiry: Day(string: "30-06-2030"),
+    dateOfBirth: CardDate(text: "08/08/1988"),
+    dateOfIssue: CardDate(text: "08/20/2020"),
+    dateOfExpiry: CardDate(text: "06/30/2030"),
     additionalCopyableFields: ["Insurance number": "123/456"],
     additionalNonCopyableFields: ["Place of birth": "Bratislava"],
     primaryColor: .init(universal: HEXColor(hex: 0x496ACB)),
@@ -120,8 +120,8 @@ struct CardDetailsTemplateRoundTripTests {
 
     @Test func nonStandardDatesSurvive() throws {
         var template = identityTemplate
-        template.dateOfBirth = Day(string: "1988-08-08")
-        template.dateOfIssue = Day(string: "")
+        template.dateOfBirth = CardDate(text: "1988-08-08")
+        template.dateOfIssue = CardDate(text: "")
         let versioned = WalletCardTemplate.VersionedTemplate.identityCard(template)
         #expect(try templateAfterUnchangedEdit(versioned) == versioned)
     }
@@ -142,9 +142,9 @@ struct CardDetailsTemplateRoundTripTests {
         #expect(identity.text(.fullName) == "ALEX MORGAN")
         #expect(identity.text(.sex) == "F")
         #expect(identity.text(.nationality) == Locale.current.localizedString(forRegionCode: "US"))
-        #expect(identity.text(.dateOfBirth) == "08.08.1988")
-        #expect(identity.text(.dateOfIssue) == "20.08.2020")
-        #expect(identity.text(.dateOfExpiry) == "30.06.2030")
+        #expect(identity.text(.dateOfBirth) == "08/08/1988")
+        #expect(identity.text(.dateOfIssue) == "08/20/2020")
+        #expect(identity.text(.dateOfExpiry) == "06/30/2030")
     }
 
     @Test func customFieldsComeAfterTheBuiltInOnesCopyableFirst() throws {
@@ -195,7 +195,7 @@ struct CardDetailsTemplateRoundTripTests {
         draft.appendTyped("1.2.2035", to: .dateOfExpiry)
 
         var expected = identityTemplate
-        expected.dateOfExpiry = Day(string: "01-02-2035")
+        expected.dateOfExpiry = CardDate(text: "1.2.2035")
         #expect(draft.makeTemplate(for: .identity, replacing: card.template) == .identityCard(expected))
     }
 
@@ -281,6 +281,10 @@ struct CardDetailsSavingEditTests {
         var frontData: Data
         var back: WalletCardBackImage?
         var backData: Data?
+
+        var title: String {
+            WalletCardWithImagesWithTemplate(card: card, frontImage: front, backImage: back, template: template).title
+        }
     }
 
     private func stored(_ id: String, in database: any DatabaseWriter) throws -> Stored {
@@ -335,7 +339,7 @@ struct CardDetailsSavingEditTests {
             }
 
             let after = try stored("card", in: database)
-            #expect(after.card.title == "Contoso credit")
+            #expect(after.title == "Contoso credit")
             #expect(after.front == before.front)
             #expect(after.frontData == before.frontData)
             #expect(after.back == before.back)
@@ -364,7 +368,7 @@ struct CardDetailsSavingEditTests {
                 draft.clear(.bank)
                 draft.clear(.cardName)
             }
-            #expect(try stored("card", in: database).card.title == AddCardType.payment.name)
+            #expect(try stored("card", in: database).title == AddCardType.payment.name)
         }
     }
 
@@ -445,13 +449,13 @@ struct CardDetailsSavingEditTests {
         }
     }
 
-    @Test func updatedAtMoves() throws {
+    @Test func theTemplatesUpdatedAtMovesAndTheCardsRowIsNotWritten() throws {
         try withDatabase { database in
             try seed([walletCard(template: template)], in: database)
             let before = try stored("card", in: database)
             try edit("card", in: database) { $0.clear(.bank) }
             let after = try stored("card", in: database)
-            #expect(after.card.updatedAt > before.card.updatedAt)
+            #expect(after.card == before.card)
             #expect(after.template.updatedAt > before.template.updatedAt)
         }
     }
@@ -465,11 +469,12 @@ struct CardDetailsUnreadableValueTests {
         return draft
     }
 
-    @Test func datesMustBeDaysOnTheCalendar() {
+    @Test func anyDateIsReadable() {
         #expect(identityDraft(typing: "1.2.1990", in: .dateOfBirth).unreadableFieldIDs().isEmpty)
-        #expect(identityDraft(typing: "31.02.2020", in: .dateOfBirth).unreadableFieldIDs() == [.dateOfBirth])
-        #expect(identityDraft(typing: "tomorrow", in: .dateOfIssue).unreadableFieldIDs() == [.dateOfIssue])
-        #expect(identityDraft(typing: "12.12", in: .dateOfExpiry).unreadableFieldIDs() == [.dateOfExpiry])
+        #expect(identityDraft(typing: "31.02.2020", in: .dateOfBirth).unreadableFieldIDs().isEmpty)
+        #expect(identityDraft(typing: "08 AUG 1988", in: .dateOfBirth).unreadableFieldIDs().isEmpty)
+        #expect(identityDraft(typing: "tomorrow", in: .dateOfIssue).unreadableFieldIDs().isEmpty)
+        #expect(identityDraft(typing: "12.12", in: .dateOfExpiry).unreadableFieldIDs().isEmpty)
     }
 
     @Test func typingBesideAStoredDateMakesTwoDates() throws {
@@ -477,8 +482,8 @@ struct CardDetailsUnreadableValueTests {
         var draft = CardDetailsDraft(editing: card)
         draft.appendTyped("02.02.1990", to: .dateOfBirth)
 
-        #expect(draft.text(.dateOfBirth) == "08.08.1988 02.02.1990")
-        #expect(draft.unreadableFieldIDs(comparedTo: CardDetailsDraft(editing: card)) == [.dateOfBirth])
+        #expect(draft.text(.dateOfBirth) == "08/08/1988 02.02.1990")
+        #expect(draft.unreadableFieldIDs(comparedTo: CardDetailsDraft(editing: card)).isEmpty)
     }
 
     @Test func anyCountryValueIsReadable() {
@@ -511,21 +516,10 @@ struct CardDetailsUnreadableValueTests {
         #expect(draft.unreadableFieldIDs().isEmpty)
     }
 
-    @Test func aStoredValueThatIsNotReadableDoesNotBlockSavingOthers() throws {
-        var template = identityTemplate
-        template.dateOfBirth = Day(string: "1988-08-08")
-        let card = try editableCard(.identityCard(template))
-        var draft = CardDetailsDraft(editing: card)
-        draft.appendTyped("Tester", to: .sex)
-
-        #expect(draft.unreadableFieldIDs(comparedTo: CardDetailsDraft(editing: card)).isEmpty)
-        #expect(draft.unreadableFieldIDs() == [.dateOfBirth])
-    }
-
     @Test func savingRefusesUnreadableValuesAndWritesNothing() throws {
         let database = try UserDatabase.makeUnlockedDatabase()
-        let card = try editableCard(.identityCard(identityTemplate))
-        let stored = walletCard(template: .identityCard(identityTemplate))
+        let card = try editableCard(.creditCard(paymentTemplate))
+        let stored = walletCard(template: .creditCard(paymentTemplate))
         let storedFront = try #require(stored.frontImage)
         let storedTemplate = try #require(stored.template)
         try database.write { db in
@@ -534,13 +528,14 @@ struct CardDetailsUnreadableValueTests {
             try WalletCardTemplate.insert { storedTemplate }.execute(db)
         }
         var edited = CardDetailsDraft(editing: card)
-        edited.appendTyped("02.02.1990", to: .dateOfBirth)
+        edited.clear(.cardNumber)
+        edited.appendTyped("4242", to: .cardNumber)
 
         #expect(throws: CardDetailsError.self) {
             try edited.saveEdit(of: card, frontImage: nil, backEdit: .unchanged, in: database)
         }
         let template = try database.read { db in try WalletCardTemplate.find(card.card.id).fetchOne(db) }
-        #expect(template?.template == .identityCard(identityTemplate))
+        #expect(template?.template == .creditCard(paymentTemplate))
 
         var added = CardDetailsDraft(fields: AddCardType.payment.detailFields)
         added.appendTyped("4242", to: .cardNumber)
@@ -638,17 +633,5 @@ struct CardDetailsEmptyValueTests {
         draft.applySuggestions([.cardNumber: [text("VISA")], .expiry: [text("12/29")]])
         #expect(draft.values[.cardNumber] == nil)
         #expect(draft.text(.expiry) == "12/29")
-    }
-
-    @Test func leapDaysAreDaysOnlyInLeapYears() {
-        func readable(_ date: String) -> Bool {
-            var draft = CardDetailsDraft(fields: AddCardType.identity.detailFields)
-            draft.appendTyped(date, to: .dateOfBirth)
-            return draft.unreadableFieldIDs().isEmpty
-        }
-        #expect(readable("29.02.2020"))
-        #expect(!readable("29.02.2021"))
-        #expect(readable("29.02.2000"))
-        #expect(!readable("29.02.1900"))
     }
 }

@@ -64,17 +64,17 @@ extension HostedTests {
                 let stackView = try #require(stackViewController.view as? WalletCardStackUIView)
                 let reorderController = try await Self.reorder(over: stackViewController)
                 let reorderViewController = reorderController.reorderViewController
-                #expect(reorderViewController.cardIDs == ["northwind", "identity", "harbor", "other"])
+                #expect(reorderViewController.cardIDs == ["feanor", "identity", "ha-achadot", "other"])
                 #expect(reorderViewController.navigationItem.rightBarButtonItem?.isEnabled == false)
 
                 try await Self.moveRow(from: 3, to: 0, in: reorderController)
-                #expect(reorderViewController.cardIDs == ["other", "northwind", "identity", "harbor"])
+                #expect(reorderViewController.cardIDs == ["other", "feanor", "identity", "ha-achadot"])
                 #expect(reorderViewController.navigationItem.rightBarButtonItem?.isEnabled == true)
-                #expect(stackView.items.map(\.walletCard.card.id) == ["northwind", "identity", "harbor", "other"])
+                #expect(stackView.items.map(\.walletCard.card.id) == ["feanor", "identity", "ha-achadot", "other"])
 
                 try Self.tap(reorderViewController.navigationItem.rightBarButtonItem)
                 try await TestSupport.waitUntil(
-                    { stackView.items.map(\.walletCard.card.id) == ["other", "northwind", "identity", "harbor"] },
+                    { stackView.items.map(\.walletCard.card.id) == ["other", "feanor", "identity", "ha-achadot"] },
                     "The wallet did not show the new order"
                 )
                 try await TestSupport.waitUntil({ stackViewController.presentedViewController == nil }, "Reorder stayed open")
@@ -114,14 +114,14 @@ extension HostedTests {
                 #expect(alert.actions.map(\.title) == ["Discard", "Keep Editing"])
 
                 let storedCardIDs = try await database.read { db in try ReadableWalletCards().fetch(db) }.map(\.card.id)
-                #expect(storedCardIDs == ["northwind", "identity", "harbor", "other"])
+                #expect(storedCardIDs == ["feanor", "identity", "ha-achadot", "other"])
             }
         }
 
         @Test("With one card or none there is nothing to reorder", arguments: [0, 1])
         func reorderNeedsTwoCards(cardCount: Int) async throws {
             @Dependency(\.defaultDatabase) var database
-            let keptCardIDs = Array(["northwind", "identity", "harbor", "other"].prefix(cardCount)).map(WalletCardID.init(rawValue:))
+            let keptCardIDs = Array(["feanor", "identity", "ha-achadot", "other"].prefix(cardCount)).map(WalletCardID.init(rawValue:))
             try await database.write { db in
                 try WalletCard.where { !$0.id.in(keptCardIDs) }.delete().execute(db)
             }

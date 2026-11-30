@@ -109,7 +109,7 @@ struct ManualPaymentCardTests {
         try Self.filledDraft.save(in: database)
 
         let walletCard = try #require(try storedCards().first)
-        #expect(walletCard.card.title == "Northwind Bank Debit")
+        #expect(walletCard.title == "Northwind Bank Debit")
         #expect(walletCard.card.cardType == .creditCard)
         #expect(walletCard.frontImage == nil)
         #expect(walletCard.backImage == nil)
@@ -127,7 +127,7 @@ struct ManualPaymentCardTests {
 
     @Test("A card with no bank or card name is titled Payment card")
     func titleWithoutBank() {
-        #expect(ManualPaymentCardDraft(cardNumber: "4242 4242 4242 4242").title == "Payment card")
+        #expect(TestSupport.walletCard(template: .creditCard(ManualPaymentCardDraft(cardNumber: "4242 4242 4242 4242").template)).title == "Payment card")
     }
 
     @Test("A typed card opens for editing as it was typed, and a scanned card does not")
@@ -137,8 +137,8 @@ struct ManualPaymentCardTests {
         #expect(ManualPaymentCardDraft(editing: walletCard) == Self.filledDraft)
         #expect(walletCard.canBeEdited)
 
-        #expect(ManualPaymentCardDraft(editing: TestSupport.northwindCard) == nil)
-        #expect(TestSupport.northwindCard.canBeEdited)
+        #expect(ManualPaymentCardDraft(editing: TestSupport.feanorCard) == nil)
+        #expect(TestSupport.feanorCard.canBeEdited)
     }
 
     @Test("A card in a colour of the user's own opens for editing in that colour")
@@ -166,7 +166,7 @@ struct ManualPaymentCardTests {
         let cards = try storedCards()
         #expect(cards.count == 1)
         #expect(cards.first?.card.id == walletCard.card.id)
-        #expect(cards.first?.card.title == "Contoso")
+        #expect(cards.first?.title == "Contoso")
         let template = try Self.creditCardTemplate(of: try #require(cards.first))
         #expect(template.bankName == "Contoso")
         #expect(template.cardSubtitle == nil)

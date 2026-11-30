@@ -39,6 +39,10 @@ struct LockScreen: View {
     @State var isConfirmingNewWallet: Bool
     @State var isShowingUnfinishedTransfer: Bool
 
+    /// The method the button names whatever the device reports, for screens put straight into a
+    /// state. Nil reads it from the device.
+    private let fixedUnlockMethod: LockScreenUnlockMethod?
+
     /// The states past `isUnlocked` are for screens put straight into them, such as snapshots.
     init(
         isUnlocked: Bool,
@@ -46,11 +50,14 @@ struct LockScreen: View {
         didStartNewWallet: @escaping () -> Void = {},
         problem: LockScreenProblem? = nil,
         isConfirmingNewWallet: Bool = false,
-        isShowingUnfinishedTransfer: Bool = false
+        isShowingUnfinishedTransfer: Bool = false,
+        unlockMethod: LockScreenUnlockMethod? = nil
     ) {
         self.isUnlocked = isUnlocked
         self.unlockRequestCount = unlockRequestCount
         self.didStartNewWallet = didStartNewWallet
+        fixedUnlockMethod = unlockMethod
+        _unlockMethod = State(initialValue: unlockMethod ?? .passcode)
         _problem = State(initialValue: problem)
         _isConfirmingNewWallet = State(initialValue: isConfirmingNewWallet)
         _isShowingUnfinishedTransfer = State(initialValue: isShowingUnfinishedTransfer)
@@ -58,6 +65,10 @@ struct LockScreen: View {
 
     private var areKeysUnavailable: Bool {
         problem == .keysUnavailable
+    }
+
+    private func readUnlockMethod() {
+        unlockMethod = fixedUnlockMethod ?? .current()
     }
 
     var body: some View {
@@ -89,15 +100,13 @@ struct LockScreen: View {
                 showLocked(animated: UIApplication.shared.applicationState != .background)
             }
         }
-        .onAppear {
-            unlockMethod = .current()
-        }
+        .onAppear(perform: readUnlockMethod)
         .onChange(of: unlockRequestCount) {
             unlock()
         }
         .onChange(of: scenePhase) { _, scenePhase in
             guard scenePhase == .active else { return }
-            unlockMethod = .current()
+            readUnlockMethod()
         }
         .alert("Start a new wallet?", isPresented: $isConfirmingNewWallet) {
             Button("Delete and start over", role: .destructive, action: startNewWallet)

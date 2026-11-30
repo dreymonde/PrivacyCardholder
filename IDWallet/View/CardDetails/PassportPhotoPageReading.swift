@@ -4,6 +4,7 @@
 //
 
 import CoreGraphics
+import Dependencies
 import Foundation
 
 /// The text recognized on a passport's photo page, split into its two machine-readable lines and
@@ -80,7 +81,9 @@ struct PassportPhotoPageReading {
     }
 
     /// Fields with a check digit that failed are left out, as are fields the lines leave empty.
+    /// Dates are written as the locale writes them.
     var fieldTexts: [CardDetailsField.ID: String] {
+        @Dependency(\.locale) var locale
         guard let zone = machineReadableZone else {
             return [:]
         }
@@ -89,13 +92,32 @@ struct PassportPhotoPageReading {
             .surname: zone.surname,
             .givenNames: zone.givenNames,
             .personalNumber: zone.personalNumber,
-            .dateOfBirth: zone.dateOfBirth?.dottedDate,
-            .dateOfExpiry: zone.dateOfExpiry?.dottedDate,
+            .dateOfBirth: zone.dateOfBirth?.text(in: locale),
+            .dateOfExpiry: zone.dateOfExpiry?.text(in: locale),
             .issuingCountry: zone.issuingCountry?.localizedName,
             .nationality: zone.nationality?.localizedName,
             .sex: zone.sex,
         ]
         return texts.compactMapValues { $0 }
+    }
+
+    /// Of the zones Vision's readings of the two lines make, the first that passes every check, or
+    /// else the first that has the format. The second line's readings come first: the first line
+    /// has no check digit.
+    private static func zone(firstLine: RecognizedCardText, secondLine: RecognizedCardText, today: Date) -> PassportMachineReadableZone? {
+        var firstZone: PassportMachineReadableZone?
+        for secondReading in secondLine.readings {
+            for firstReading in firstLine.readings {
+                guard let zone = PassportMachineReadableZone(firstLine: firstReading, secondLine: secondReading, today: today) else {
+                    continue
+                }
+                if zone.passesAllChecks {
+                    return zone
+                }
+                firstZone = firstZone ?? zone
+            }
+        }
+        return firstZone
     }
 
     /// The lowest pair of 44-character lines, one under the other on the page, that reads as the
@@ -107,7 +129,9 @@ struct PassportPhotoPageReading {
         today: Date
     ) -> (first: RecognizedCardText, second: RecognizedCardText, zone: PassportMachineReadableZone, pageTurn: PassportPageTurn)? {
         let lengths = (PassportMachineReadableZone.lineLength - PassportMachineReadableZone.droppedFirstLineFillers)...PassportMachineReadableZone.lineLength
-        let candidates = texts.filter { lengths.contains(PassportMachineReadableZone.normalized($0.text).count) }
+        let candidates = texts.filter { text in
+            text.readings.contains { lengths.contains(PassportMachineReadableZone.normalized($0).count) }
+        }
         for pageTurn in PassportPageTurn.allCases {
             let toUpright = pageTurn.toUpright(inImageOfSize: CGSize(width: 1, height: 1))
             let placedCandidates = candidates
@@ -115,7 +139,7 @@ struct PassportPhotoPageReading {
                 .sorted { $0.uprightBox.midY > $1.uprightBox.midY }
             for (secondIndex, second) in placedCandidates.enumerated() {
                 for first in placedCandidates[(secondIndex + 1)...] where first.uprightBox.midY < second.uprightBox.minY {
-                    if let zone = PassportMachineReadableZone(firstLine: first.text.text, secondLine: second.text.text, today: today) {
+                    if let zone = zone(firstLine: first.text, secondLine: second.text, today: today) {
                         return (first.text, second.text, zone, pageTurn)
                     }
                 }

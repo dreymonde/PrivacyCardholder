@@ -175,7 +175,9 @@ final class TransferSending {
     /// The simulator can't ask for a passcode it doesn't have, so there sending goes ahead without.
     private static func authenticate() async -> Bool {
         do {
-            return try await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Send your cards to another iPhone.")
+            return try await AppSwitcherPrivacyCover.withoutCoverOnDeactivation {
+                try await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Send your cards to another iPhone.")
+            }
         } catch let error as LAError {
             switch error.code {
             case .userCancel, .appCancel, .systemCancel, .userFallback:

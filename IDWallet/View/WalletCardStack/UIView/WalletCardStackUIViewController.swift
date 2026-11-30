@@ -171,10 +171,10 @@ final class WalletCardStackUIViewController: UIViewController {
             self.pushedPageViewController?.passportPages?.showPage(withID: pageID, of: cardID, animated: true)
         }
         stackView.$selectedCardDidRequestArchive.delegate(to: self) { (self, _, item) in
-            self.archiveOrUnarchive(item.walletCard.card)
+            self.archiveOrUnarchive(item.walletCard)
         }
         stackView.$selectedCardDidRequestDelete.delegate(to: self) { (self, _, item) in
-            self.confirmDelete(item.walletCard.card)
+            self.confirmDelete(item.walletCard)
         }
         stackView.$didSelectCard.delegate(to: self) { (self, _, item) in
             self.openPage(for: item, animated: true)
@@ -241,14 +241,15 @@ final class WalletCardStackUIViewController: UIViewController {
         navigationController?.topViewController ?? self
     }
 
-    /// Grid opens the page by zooming out of the card; List pushes it.
+    /// Grid opens the page by zooming out of the card on iOS 26; List, and Grid on iOS 18, push it.
     func openPage(for item: WalletCardStackItem, animated: Bool) {
         guard let navigationController else {
             return
         }
 
         let pageViewController = WalletCardPageViewController(item: item, usesSystemBar: content == .archive)
-        if stackView.viewMode == .grid {
+        // On iOS 18 the zoom back to the grid draws the card at the page's size over the grid.
+        if #available(iOS 26, *), stackView.viewMode == .grid {
             let cardID = item.walletCard.card.id
             pageViewController.preferredTransition = .zoom { [weak self] _ in
                 self?.stackView.cardView(forCardID: cardID)
@@ -273,10 +274,10 @@ final class WalletCardStackUIViewController: UIViewController {
             self.pageAdder.addPage(of: kind, from: source, to: item.walletCard.card.id, over: self.presentingController)
         }
         pageViewController.$didRequestArchive.delegate(to: self) { (self, _, item) in
-            self.archiveOrUnarchive(item.walletCard.card)
+            self.archiveOrUnarchive(item.walletCard)
         }
         pageViewController.$didRequestDelete.delegate(to: self) { (self, _, item) in
-            self.confirmDelete(item.walletCard.card)
+            self.confirmDelete(item.walletCard)
         }
         navigationController.pushViewController(pageViewController, animated: animated)
     }
@@ -412,9 +413,10 @@ final class WalletCardStackUIViewController: UIViewController {
         }
     }
 
-    func confirmDelete(_ card: WalletCard, animated: Bool = true) {
+    func confirmDelete(_ walletCard: WalletCardWithImagesWithTemplate, animated: Bool = true) {
+        let card = walletCard.card
         let alert = UIAlertController(
-            title: "Delete \(card.title)?",
+            title: "Delete \(walletCard.title)?",
             message: "The card and its photos are removed from this device.",
             preferredStyle: .actionSheet
         )
@@ -433,17 +435,18 @@ final class WalletCardStackUIViewController: UIViewController {
         presentingController.present(alert, animated: animated)
     }
 
-    private func archiveOrUnarchive(_ card: WalletCard) {
-        if card.isArchived {
-            unarchive(card)
+    private func archiveOrUnarchive(_ walletCard: WalletCardWithImagesWithTemplate) {
+        if walletCard.card.isArchived {
+            unarchive(walletCard.card)
         } else {
-            confirmArchive(card)
+            confirmArchive(walletCard)
         }
     }
 
-    func confirmArchive(_ card: WalletCard, animated: Bool = true) {
+    func confirmArchive(_ walletCard: WalletCardWithImagesWithTemplate, animated: Bool = true) {
+        let card = walletCard.card
         let alert = UIAlertController(
-            title: "Archive \(card.title)?",
+            title: "Archive \(walletCard.title)?",
             message: "Archived cards don’t appear in your wallet. To see them, tap the More button in your wallet, then tap Archive.",
             preferredStyle: .actionSheet
         )

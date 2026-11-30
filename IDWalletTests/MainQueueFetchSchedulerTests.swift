@@ -37,18 +37,18 @@ extension HostedTests {
             try TestSupport.seed([Self.passport], in: database)
             let cardID = Self.passport.card.id
             let cards = ObservedCards()
-            try await TestSupport.waitUntil({ cards.observedTitle == Self.passport.card.title }, "The card did not load")
+            try await TestSupport.waitUntil({ cards.observedSortOrder == Self.passport.card.sortOrder }, "The card did not load")
 
             let processor = BusyProcessor()
             defer { processor.rest() }
             var missedChanges = 0
             for attempt in 1...Self.attemptCount {
-                let title = "Title \(attempt)"
+                let sortOrder = Self.passport.card.sortOrder + attempt
                 try await database.write { db in
-                    try WalletCard.where { $0.id.eq(cardID) }.update { $0.title = title }.execute(db)
+                    try WalletCard.where { $0.id.eq(cardID) }.update { $0.sortOrder = sortOrder }.execute(db)
                 }
-                try await Self.settle { cards.cards.first?.title == title }
-                if cards.observedTitle != title {
+                try await Self.settle { cards.cards.first?.sortOrder == sortOrder }
+                if cards.observedSortOrder != sortOrder {
                     missedChanges += 1
                 }
             }
@@ -91,13 +91,13 @@ extension HostedTests {
 @MainActor
 private final class ObservedCards: NSObject {
     @FetchAll(WalletCard.all, scheduler: .mainQueue) var cards
-    var observedTitle: String?
+    var observedSortOrder: Int?
 
     override init() {
         super.init()
         observe { [weak self] in
             guard let self else { return }
-            self.observedTitle = self.cards.first?.title
+            self.observedSortOrder = self.cards.first?.sortOrder
         }
     }
 }

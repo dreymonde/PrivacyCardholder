@@ -85,7 +85,7 @@ final class UserDatabaseLockTests {
             context.fill(CGRect(x: 0, y: 0, width: 40, height: 25))
         }
         let size = try await database.write { db in
-            try WalletCard.insert { WalletCard(id: cardID, title: "Card", cardType: .creditCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: cardID, cardType: .creditCard) }.execute(db)
             try WalletCardFrontImage.insert { WalletCardFrontImage(cardID: cardID, full: .jpeg(photo)) }.execute(db)
             return try WalletCardFrontImage.find(cardID).select(\.size).fetchOne(db)
         }

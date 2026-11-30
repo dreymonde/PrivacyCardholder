@@ -10,12 +10,12 @@ The code (`Model/Transfer`) never sees the wallet's keys. It touches the wallet 
 
 | Receiving iPhone | Sending iPhone |
 |---|---|
-| Transfer from another iPhone: onboarding, the empty wallet when its archive is empty too (with archived cards it offers Open Archive instead), the recovery screen, Settings › Transfer Cards › Receive from Another iPhone, or the alert after an import that didn't finish. Shows the code and "Waiting for your cards…", with a warning above it when the cards there would be replaced. | |
+| Transfer from another iPhone: onboarding, the empty wallet when its archive is empty too (with archived cards it offers Open Archive instead), the recovery screen, Settings › Transfer Cards › Receive from Another iPhone, or the alert after an import that didn't finish. Shows the code and "Waiting for your cards…", with a warning above it when the cards there would be replaced, and under it "If the file opens in Files, tap Share, then Cardholder." | |
 | | Settings › Transfer Cards › Send to Another iPhone: a guide, then Scan Code opens the camera. |
 | | The code is read: "Send your cards to the iPhone you just scanned?" with the card count. |
 | | Send: authentication (`LAContext`, `.deviceOwnerAuthentication`), then "Preparing", then the share sheet. |
 | | The share sheet reports the file handed on: "Cards sent". Closed without sending: back to the question. |
-| The file opens in the app: Import or Replace, asked first. | |
+| The file opens in the app: Import or Replace, asked first. A file that comes by AirDrop goes to Files first (Downloads), which iOS 17 and later open instead of the app, by design; Share › Cardholder opens it in the app. | |
 | "Importing", then "12 cards transferred". Done opens the wallet. | |
 
 The sending iPhone keeps its cards and can't tell whether the other iPhone imported them.

@@ -27,10 +27,16 @@ extension HostedTests {
         static func walletCard(id: String = "export", title: String = "Northwind Bank", frontData: Data, backData: Data?) throws -> WalletCardWithImagesWithTemplate {
             let cardID = WalletCardID(rawValue: id)
             return WalletCardWithImagesWithTemplate(
-                card: WalletCard(id: cardID, title: title, cardType: .creditCard),
+                card: WalletCard(id: cardID, cardType: .creditCard),
                 frontImage: WalletCardFrontImage(cardID: cardID, full: ImageBlobAsset(imageData: frontData)),
                 backImage: backData.map { WalletCardBackImage(cardID: cardID, full: ImageBlobAsset(imageData: $0)) },
-                template: nil
+                template: WalletCardTemplate(cardID: cardID, template: .creditCard(WalletCreditCardTemplate(
+                    bankName: title,
+                    primaryColor: .init(universal: HEXColor(hex: 0x1A2A5C)),
+                    secondaryColor: .init(universal: HEXColor(hex: 0x2A4580)),
+                    issuer: .unknown,
+                    issuerLogoMode: .monochrome
+                )))
             )
         }
 
@@ -497,7 +503,7 @@ extension HostedTests {
         func noFrontPhoto() {
             let cardID = WalletCardID(rawValue: "template")
             let walletCard = WalletCardWithImagesWithTemplate(
-                card: WalletCard(id: cardID, title: "Template", cardType: .creditCard),
+                card: WalletCard(id: cardID, cardType: .creditCard),
                 frontImage: nil,
                 backImage: nil,
                 template: nil

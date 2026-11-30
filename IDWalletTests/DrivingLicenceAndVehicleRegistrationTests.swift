@@ -39,9 +39,9 @@ private let licenceTexts: [CardDetailsField.ID: String] = [
 private let storedLicence = WalletDrivingLicenceTemplate(
     licenceNumber: "D1234567",
     fullName: "ALEX MORGAN",
-    dateOfBirth: Day(string: "08-08-1988"),
-    dateOfIssue: Day(string: "20-08-2020"),
-    dateOfExpiry: Day(string: "19-08-2035"),
+    dateOfBirth: CardDate(text: "8/8/1988"),
+    dateOfIssue: CardDate(text: "20.08.2020"),
+    dateOfExpiry: CardDate(text: "19.08.2035"),
     issuingCountry: .region(Locale.Region("SK")),
     categories: "B, A2"
 )
@@ -64,7 +64,7 @@ private let storedRegistration = WalletVehicleRegistrationTemplate(
     model: "Golf",
     owner: "ALEX MORGAN",
     issuingCountry: .region(Locale.Region("SK")),
-    dateOfRegistration: Day(string: "05-03-2021"),
+    dateOfRegistration: CardDate(text: "05.03.2021"),
     documentNumber: "TP456789"
 )
 
@@ -188,16 +188,16 @@ struct DrivingLicenceAndVehicleRegistrationFieldsTests {
 
     @Test func aLicenceIsTitledByItsIssuingCountry() {
         let slovakia = Locale.current.localizedString(forRegionCode: "SK") ?? "Slovakia"
-        #expect(draft(of: .drivingLicence, [.issuingCountry: "SVK"]).title(for: .drivingLicence) == "\(slovakia) driving licence")
-        #expect(draft(of: .drivingLicence, [.issuingCountry: "Atlantis"]).title(for: .drivingLicence) == "Driving licence")
-        #expect(draft(of: .drivingLicence, [.fullName: "ALEX MORGAN"]).title(for: .drivingLicence) == "Driving licence")
+        #expect(TestSupport.title(of: draft(of: .drivingLicence, [.issuingCountry: "SVK"]), as: .drivingLicence) == "\(slovakia) driving licence")
+        #expect(TestSupport.title(of: draft(of: .drivingLicence, [.issuingCountry: "Atlantis"]), as: .drivingLicence) == "Driving licence")
+        #expect(TestSupport.title(of: draft(of: .drivingLicence, [.fullName: "ALEX MORGAN"]), as: .drivingLicence) == "Driving licence")
     }
 
     @Test func aRegistrationIsTitledByMakeAndModel() {
-        #expect(draft(of: .vehicleRegistration, registrationTexts).title(for: .vehicleRegistration) == "Volkswagen Golf")
-        #expect(draft(of: .vehicleRegistration, [.make: "Volkswagen"]).title(for: .vehicleRegistration) == "Volkswagen")
-        #expect(draft(of: .vehicleRegistration, [.model: "Golf"]).title(for: .vehicleRegistration) == "Golf")
-        #expect(draft(of: .vehicleRegistration, [.plateNumber: "BA 123 XY"]).title(for: .vehicleRegistration) == "Vehicle registration")
+        #expect(TestSupport.title(of: draft(of: .vehicleRegistration, registrationTexts), as: .vehicleRegistration) == "Volkswagen Golf")
+        #expect(TestSupport.title(of: draft(of: .vehicleRegistration, [.make: "Volkswagen"]), as: .vehicleRegistration) == "Volkswagen")
+        #expect(TestSupport.title(of: draft(of: .vehicleRegistration, [.model: "Golf"]), as: .vehicleRegistration) == "Golf")
+        #expect(TestSupport.title(of: draft(of: .vehicleRegistration, [.plateNumber: "BA 123 XY"]), as: .vehicleRegistration) == "Vehicle registration")
     }
 
     @Test func aLicencesFieldsBecomeItsTemplate() {
@@ -220,14 +220,20 @@ struct DrivingLicenceAndVehicleRegistrationFieldsTests {
         #expect(registration.makeTemplate(for: .vehicleRegistration) == .vehicleRegistration(registrationWithCustomFields))
     }
 
-    @Test func aDateThatIsNoDayBlocksSaving() {
-        #expect(draft(of: .drivingLicence, [.dateOfExpiry: "soon"]).unreadableFieldIDs() == [.dateOfExpiry])
-        #expect(draft(of: .vehicleRegistration, [.dateOfRegistration: "31.02.2021"]).unreadableFieldIDs() == [.dateOfRegistration])
+    @Test func aDateIsSavedAsTyped() {
+        #expect(draft(of: .drivingLicence, [.dateOfExpiry: "soon"]).unreadableFieldIDs().isEmpty)
+        #expect(draft(of: .vehicleRegistration, [.dateOfRegistration: "31.02.2021"]).unreadableFieldIDs().isEmpty)
+        let typed = draft(of: .vehicleRegistration, [.dateOfRegistration: "31.02.2021"]).makeTemplate(for: .vehicleRegistration)
+        guard case .vehicleRegistration(let template) = typed.current else {
+            Issue.record("Not a vehicle registration template")
+            return
+        }
+        #expect(template.dateOfRegistration == CardDate(text: "31.02.2021"))
     }
 
     @Test func theWalletShowsALicencesDetailsCopyableFirst() {
         let walletCard = WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: "licence", title: "Stored", cardType: .driversLicense),
+            card: WalletCard(id: "licence", cardType: .driversLicense),
             frontImage: nil,
             backImage: nil,
             template: WalletCardTemplate(cardID: "licence", template: .drivingLicence(licenceWithCustomFields))
@@ -243,7 +249,7 @@ struct DrivingLicenceAndVehicleRegistrationFieldsTests {
 
     @Test func theWalletShowsARegistrationsDetailsCopyableFirst() {
         let walletCard = WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: "registration", title: "Stored", cardType: .vehicleRegistration),
+            card: WalletCard(id: "registration", cardType: .vehicleRegistration),
             frontImage: nil,
             backImage: nil,
             template: WalletCardTemplate(cardID: "registration", template: .vehicleRegistration(registrationWithCustomFields))
@@ -260,7 +266,7 @@ struct DrivingLicenceAndVehicleRegistrationFieldsTests {
     @Test func neitherIsDrawnSoNeitherHasABackWithoutItsPhoto() {
         for template in [WalletCardTemplate.VersionedTemplate.drivingLicence(storedLicence), .vehicleRegistration(storedRegistration)] {
             let walletCard = WalletCardWithImagesWithTemplate(
-                card: WalletCard(id: "card", title: "Stored", cardType: .driversLicense),
+                card: WalletCard(id: "card", cardType: .driversLicense),
                 frontImage: nil,
                 backImage: nil,
                 template: WalletCardTemplate(cardID: "card", template: template)
@@ -295,11 +301,23 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary)
     }
 
+    /// A row stored before dates were text, with each date as this build stores it: as typed.
+    private func withTypedDates(_ json: String) -> String {
+        [
+            ("08-08-1988", licenceTexts[.dateOfBirth]),
+            ("20-08-2020", licenceTexts[.dateOfIssue]),
+            ("19-08-2035", licenceTexts[.dateOfExpiry]),
+            ("05-03-2021", registrationTexts[.dateOfRegistration]),
+        ].reduce(json) { json, date in
+            json.replacingOccurrences(of: "\"\(date.0)\"", with: "\"\(date.1 ?? "")\"")
+        }
+    }
+
     private func insertCard(_ id: WalletCardID, cardType: String, templateJSON: String) throws {
         try database.write { db in
             try #sql(#"""
-                INSERT INTO "walletCards" ("id", "title", "cardType", "sortOrder", "createdAt", "updatedAt")
-                VALUES (\#(bind: id.rawValue), 'Stored', \#(bind: cardType), 0, '2026-11-26 12:00:00.000', '2026-11-26 12:00:00.000')
+                INSERT INTO "walletCards" ("id", "cardType", "sortOrder", "createdAt", "updatedAt")
+                VALUES (\#(bind: id.rawValue), \#(bind: cardType), 0, '2026-11-26 12:00:00.000', '2026-11-26 12:00:00.000')
                 """#).execute(db)
             try #sql(#"""
                 INSERT INTO "walletCardTemplates" ("cardID", "template", "updatedAt")
@@ -313,7 +331,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
 
         let walletCard = try #require(try storedCards().first)
         let slovakia = Locale.current.localizedString(forRegionCode: "SK") ?? "Slovakia"
-        #expect(walletCard.card.title == "\(slovakia) driving licence")
+        #expect(walletCard.title == "\(slovakia) driving licence")
         #expect(walletCard.card.cardType == .driversLicense)
         #expect(walletCard.template?.template == .drivingLicence(storedLicence))
         #expect(walletCard.frontImage != nil)
@@ -326,7 +344,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         try draft(of: .vehicleRegistration, registrationTexts).save(as: .vehicleRegistration, frontImage: solidImage(.red), backImage: nil, in: database)
 
         let walletCard = try #require(try storedCards().first)
-        #expect(walletCard.card.title == "Volkswagen Golf")
+        #expect(walletCard.title == "Volkswagen Golf")
         #expect(walletCard.card.cardType == .vehicleRegistration)
         #expect(walletCard.template?.template == .vehicleRegistration(storedRegistration))
         #expect(walletCard.backImage == nil)
@@ -339,7 +357,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         try draft(of: .vehicleRegistration).save(as: .vehicleRegistration, frontImage: solidImage(.red), backImage: nil, in: database)
 
         let cards = try storedCards()
-        #expect(Set(cards.map(\.card.title)) == ["Driving licence", "Vehicle registration"])
+        #expect(Set(cards.map(\.title)) == ["Driving licence", "Vehicle registration"])
         #expect(Set(cards.compactMap { $0.template?.template }) == [.drivingLicence(WalletDrivingLicenceTemplate()), .vehicleRegistration(WalletVehicleRegistrationTemplate())])
     }
 
@@ -350,7 +368,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         try draft.save(as: .drivingLicence, frontImage: solidImage(.red), backImage: nil, in: database)
 
         let cardID = try #require(try storedCards().first?.card.id)
-        #expect(try storedJSON(cardID) == (try parsed(StoredVersion1JSON.drivingLicence)))
+        #expect(try storedJSON(cardID) == (try parsed(withTypedDates(StoredVersion1JSON.drivingLicence))))
     }
 
     @Test func whatIsStoredForARegistrationIsTheRowLaterBuildsMustRead() throws {
@@ -360,7 +378,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         try draft.save(as: .vehicleRegistration, frontImage: solidImage(.red), backImage: nil, in: database)
 
         let cardID = try #require(try storedCards().first?.card.id)
-        #expect(try storedJSON(cardID) == (try parsed(StoredVersion1JSON.vehicleRegistration)))
+        #expect(try storedJSON(cardID) == (try parsed(withTypedDates(StoredVersion1JSON.vehicleRegistration))))
     }
 
     @Test func storedRowsReadAsTheirTemplates() throws {
@@ -370,8 +388,14 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
 
         let cards = try storedCards()
         let templates = Dictionary(uniqueKeysWithValues: cards.map { ($0.card.id, $0.template?.template) })
-        #expect(templates["licence"] == .drivingLicence(licenceWithCustomFields))
-        #expect(templates["registration"] == .vehicleRegistration(registrationWithCustomFields))
+        var storedLicence = licenceWithCustomFields
+        storedLicence.dateOfBirth = CardDate(text: "08-08-1988")
+        storedLicence.dateOfIssue = CardDate(text: "20-08-2020")
+        storedLicence.dateOfExpiry = CardDate(text: "19-08-2035")
+        var storedRegistration = registrationWithCustomFields
+        storedRegistration.dateOfRegistration = CardDate(text: "05-03-2021")
+        #expect(templates["licence"] == .drivingLicence(storedLicence))
+        #expect(templates["registration"] == .vehicleRegistration(storedRegistration))
         #expect(templates["empty"] == .vehicleRegistration(WalletVehicleRegistrationTemplate()))
         #expect(cards.first { $0.card.id == "registration" }?.card.cardType == .vehicleRegistration)
         #expect(cards.first { $0.card.id == "licence" }?.card.cardType == .driversLicense)
@@ -380,7 +404,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
     /// A driving licence added as an identity card before this type existed stays an identity card.
     @Test func aLicenceStoredAsAnIdentityCardStillEditsAsOne() throws {
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "old", title: "Driving licence", cardType: .driversLicense) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "old", cardType: .driversLicense) }.execute(db)
             try WalletCardFrontImage.insert { WalletCardFrontImage(cardID: "old", full: .jpeg(solidImage(.red))) }.execute(db)
             try WalletCardTemplate.insert { WalletCardTemplate(cardID: "old", template: .identityCard(.newCard)) }.execute(db)
         }
@@ -415,7 +439,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         #expect(editableCard.cardType == .drivingLicence)
         var edit = CardDetailsDraft(editing: editableCard)
         #expect(edit.text(.documentNumber) == "D1234567")
-        #expect(edit.text(.dateOfBirth) == "08.08.1988")
+        #expect(edit.text(.dateOfBirth) == "8/8/1988")
         #expect(edit.text(.categories) == "B, A2")
 
         edit.clear(.categories)
@@ -432,7 +456,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         let walletCard = try #require(try storedCards().first)
         let czechia = Locale.current.localizedString(forRegionCode: "CZ") ?? "Czechia"
         #expect(walletCard.template?.template == .drivingLicence(expected))
-        #expect(walletCard.card.title == "\(czechia) driving licence")
+        #expect(walletCard.title == "\(czechia) driving licence")
         #expect(walletCard.card.cardType == .driversLicense)
         #expect(walletCard.backImage != nil)
     }
@@ -456,7 +480,7 @@ struct DrivingLicenceAndVehicleRegistrationSavingTests {
         expected.owner = nil
         let walletCard = try #require(try storedCards().first)
         #expect(walletCard.template?.template == .vehicleRegistration(expected))
-        #expect(walletCard.card.title == "Volkswagen Passat")
+        #expect(walletCard.title == "Volkswagen Passat")
         #expect(walletCard.card.cardType == .vehicleRegistration)
         #expect(walletCard.backImage == nil)
     }

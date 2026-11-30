@@ -16,9 +16,9 @@ struct WalletPassportTemplateV1: VersionedCodable, Hashable {
     var surname: String?
     var givenNames: String?
     var personalNumber: String?
-    var dateOfBirth: Day?
-    var dateOfIssue: Day?
-    var dateOfExpiry: Day?
+    var dateOfBirth: CardDate?
+    var dateOfIssue: CardDate?
+    var dateOfExpiry: CardDate?
     var authority: String?
 
     var issuingCountry: DocumentCountry?

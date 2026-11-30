@@ -15,6 +15,14 @@ struct RecognizedCardText: Identifiable, Equatable {
 
     /// In fractions of the side's image, with the origin at the top left.
     let boundingBox: CGRect
+
+    /// Vision's other readings of the same text, best first, after `text`.
+    var alternatives: [String] = []
+
+    /// Every reading of the text, best first.
+    var readings: [String] {
+        [text] + alternatives
+    }
 }
 
 /// How a field's value is tidied after it is picked from the card or typed.
@@ -42,7 +50,7 @@ enum CardDetailsFieldKind {
     func tidied(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         switch self {
-        case .text:
+        case .text, .date:
             return trimmed
         case .cardNumber:
             let digits = trimmed.filter(\.isNumber)
@@ -58,13 +66,6 @@ enum CardDetailsFieldKind {
             return "\(match.1)/\(match.2)"
         case .digits:
             return trimmed.filter(\.isNumber)
-        case .date:
-            guard let match = trimmed.firstMatch(of: #/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/#) else {
-                return trimmed
-            }
-            let day = String(match.1)
-            let month = String(match.2)
-            return "\(day.count == 1 ? "0" + day : day).\(month.count == 1 ? "0" + month : month).\(match.3)"
         case .country:
             switch DocumentCountry(text: trimmed) {
             case .region(let region)?:

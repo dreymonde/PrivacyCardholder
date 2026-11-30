@@ -23,17 +23,32 @@ extension HostedTests.CardExportTests {
             static let portrait = CGSize(width: 880, height: 1250)
         }
 
+        /// An Israeli passport's details, which make the title "Israel passport".
+        static let israeliPassport = WalletCardTemplate.VersionedTemplate.passport(WalletPassportTemplate(
+            issuingCountry: .region(Locale.Region("IL")),
+            additionalCopyableFields: [:],
+            additionalNonCopyableFields: [:],
+            primaryColor: .init(universal: HEXColor(hex: 0x1A2A5C)),
+            secondaryColor: .init(universal: HEXColor(hex: 0x2A4580)),
+            textColor: .init(universal: HEXColor(hex: 0xFFFFFF))
+        ))
+
+        /// Details whose title is `title` exactly, for titles no passport's details make.
+        static func titled(_ title: String) -> WalletCardTemplate.VersionedTemplate {
+            .otherCard(WalletOtherCardTemplate(title: title))
+        }
+
         /// A passport whose photo page is 1250 × 880 pixels, with `pages` after it.
-        static func passport(title: String = "Israel passport", pages: [Page]) throws -> CardExport {
+        static func passport(template: WalletCardTemplate.VersionedTemplate = israeliPassport, pages: [Page]) throws -> CardExport {
             let cardID = WalletCardID(rawValue: "passport")
             let walletCard = WalletCardWithImagesWithTemplate(
-                card: WalletCard(id: cardID, title: title, cardType: .passport),
+                card: WalletCard(id: cardID, cardType: .passport),
                 frontImage: WalletCardFrontImage(
                     cardID: cardID,
                     full: ImageBlobAsset(imageData: try HostedTests.CardExportTests.jpeg(width: Page.landscape.width, height: Page.landscape.height, color: .systemBlue))
                 ),
                 backImage: nil,
-                template: nil
+                template: WalletCardTemplate(cardID: cardID, template: template)
             )
             let extraPages = try pages.enumerated().map { index, page in
                 WalletCardExtraPage(
@@ -158,7 +173,7 @@ extension HostedTests.CardExportTests {
         @Test("A long title and a long page name are cut so the file name fits, the page's name kept")
         func fileNameLength() throws {
             let export = try Self.passport(
-                title: String(repeating: "é", count: 200),
+                template: Self.titled(String(repeating: "é", count: 200)),
                 pages: [Page(kind: .visa, name: String(repeating: "v", count: 300), size: Page.portrait)]
             )
             let files = export.files(for: Self.options(export, pages: [0, 1], format: .jpeg, layout: .separate))
@@ -192,7 +207,7 @@ extension HostedTests.CardExportTests {
         func repeatedLongPageNames() throws {
             let name = String(repeating: "v", count: 300)
             let export = try Self.passport(
-                title: String(repeating: "é", count: 200),
+                template: Self.titled(String(repeating: "é", count: 200)),
                 pages: [Page(kind: .visa, name: name, size: Page.portrait), Page(kind: .visa, name: name, size: Page.portrait)]
             )
             let files = export.files(for: Self.options(export, pages: [1, 2], format: .jpeg, layout: .separate))
@@ -207,7 +222,7 @@ extension HostedTests.CardExportTests {
         @Test("Control characters in a title or page name become hyphens; emoji stay whole")
         func controlCharacters() throws {
             let export = try Self.passport(
-                title: "Israel\npassport",
+                template: Self.titled("Israel\npassport"),
                 pages: [Page(kind: .visa, name: "US\tvisa\u{0} 👨‍👩‍👧", size: Page.portrait)]
             )
             let files = export.files(for: Self.options(export, pages: [0, 1], format: .jpeg, layout: .separate))
@@ -258,7 +273,7 @@ extension HostedTests.CardExportTests {
         func undecodablePage() throws {
             let cardID = WalletCardID(rawValue: "passport")
             let walletCard = WalletCardWithImagesWithTemplate(
-                card: WalletCard(id: cardID, title: "Israel passport", cardType: .passport),
+                card: WalletCard(id: cardID, cardType: .passport),
                 frontImage: WalletCardFrontImage(cardID: cardID, full: ImageBlobAsset(imageData: try HostedTests.CardExportTests.jpeg(width: 1250, height: 880, color: .systemBlue))),
                 backImage: nil,
                 template: nil

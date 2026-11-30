@@ -24,9 +24,9 @@ private let storedPassport = WalletPassportTemplate(
     surname: "MORGAN",
     givenNames: "ALEX",
     personalNumber: "UT4417290381",
-    dateOfBirth: Day(string: "08-08-1988"),
-    dateOfIssue: Day(string: "20-08-2020"),
-    dateOfExpiry: Day(string: "19-08-2030"),
+    dateOfBirth: CardDate(text: "08/08/1988"),
+    dateOfIssue: CardDate(text: "08/20/2020"),
+    dateOfExpiry: CardDate(text: "08/19/2030"),
     authority: "Ministry of the Interior",
     issuingCountry: .region(Locale.Region("DE")),
     nationality: .unmapped("XXA"),
@@ -42,7 +42,7 @@ private let storedPassport = WalletPassportTemplate(
 private func storedWalletCard(_ template: WalletPassportTemplate = storedPassport) -> WalletCardWithImagesWithTemplate {
     let cardID = WalletCardID(rawValue: "passport")
     return WalletCardWithImagesWithTemplate(
-        card: WalletCard(id: cardID, title: "Germany passport", cardType: .passport),
+        card: WalletCard(id: cardID, cardType: .passport),
         frontImage: WalletCardFrontImage(cardID: cardID, full: .jpeg(solidImage(.red))),
         backImage: nil,
         template: WalletCardTemplate(cardID: cardID, template: .passport(template))
@@ -76,9 +76,9 @@ struct PassportFieldsTests {
 
     @Test func titleNamesTheIssuingCountryWhenItMapsToOne() {
         let germany = Locale.current.localizedString(forRegionCode: "DE") ?? "Germany"
-        #expect(passportDraft([.issuingCountry: "D"]).title(for: .passport) == "\(germany) passport")
-        #expect(passportDraft([.issuingCountry: "UTO"]).title(for: .passport) == "Passport")
-        #expect(passportDraft([:]).title(for: .passport) == "Passport")
+        #expect(TestSupport.title(of: passportDraft([.issuingCountry: "D"]), as: .passport) == "\(germany) passport")
+        #expect(TestSupport.title(of: passportDraft([.issuingCountry: "UTO"]), as: .passport) == "Passport")
+        #expect(TestSupport.title(of: passportDraft([:]), as: .passport) == "Passport")
     }
 
     @Test func countriesNeverBlockSaving() {
@@ -88,7 +88,7 @@ struct PassportFieldsTests {
     @Test func aPassportHasNoBack() {
         #expect(storedWalletCard().hasBack == false)
         let templateOnly = WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: "example", title: "Example", cardType: .passport),
+            card: WalletCard(id: "example", cardType: .passport),
             frontImage: nil,
             backImage: nil,
             template: WalletCardTemplate(cardID: "example", template: .passport(storedPassport))
@@ -146,8 +146,8 @@ struct PassportSavingTests {
         #expect(template.surname == "MORGAN")
         #expect(template.givenNames == "ALEX")
         #expect(template.personalNumber == "UT4417290381")
-        #expect(template.dateOfBirth == Day(string: "08-08-1988"))
-        #expect(template.dateOfExpiry == Day(string: "19-08-2030"))
+        #expect(template.dateOfBirth == CardDate(text: "08.08.1988"))
+        #expect(template.dateOfExpiry == CardDate(text: "19.08.2030"))
         #expect(template.dateOfIssue == nil)
         #expect(template.issuingCountry == .region(Locale.Region("DE")))
         #expect(template.nationality == .unmapped("XXA"))
@@ -206,9 +206,9 @@ struct PassportSavingTests {
         #expect(draft.text(.documentNumber) == "PA7319246")
         #expect(draft.text(.surname) == "MORGAN")
         #expect(draft.text(.givenNames) == "ALEX")
-        #expect(draft.text(.dateOfBirth) == "08.08.1988")
-        #expect(draft.text(.dateOfIssue) == "20.08.2020")
-        #expect(draft.text(.dateOfExpiry) == "19.08.2030")
+        #expect(draft.text(.dateOfBirth) == "08/08/1988")
+        #expect(draft.text(.dateOfIssue) == "08/20/2020")
+        #expect(draft.text(.dateOfExpiry) == "08/19/2030")
         #expect(draft.text(.authority) == "Ministry of the Interior")
         #expect(draft.text(.issuingCountry) == Locale.current.localizedString(forRegionCode: "DE"))
         #expect(draft.text(.nationality) == "XXA")
@@ -299,25 +299,27 @@ struct PassportSavingTests {
 
 @Suite("Drawn passport photo page")
 struct PassportPrintedLinesTests {
-    @Test func printedLinesPassEveryCheckAndCarryTheFields() throws {
+    @Test func printedLinesCarryTheFieldsButNoDates() throws {
         let lines = PassportPrintedLines(template: storedPassport).lines
         #expect(lines.map(\.count) == [44, 44])
         let zone = try #require(PassportMachineReadableZone(firstLine: lines[0], secondLine: lines[1], today: Date(timeIntervalSince1970: 1_795_000_000)))
-        #expect(zone.passesAllChecks)
+        #expect(zone.unreadFields == [.dateOfBirth, .dateOfExpiry])
+        #expect(zone.passesCompositeCheck)
         #expect(zone.documentNumber == storedPassport.passportNumber)
         #expect(zone.surname == storedPassport.surname)
         #expect(zone.givenNames == storedPassport.givenNames)
         #expect(zone.personalNumber == storedPassport.personalNumber)
-        #expect(zone.dateOfBirth == storedPassport.dateOfBirth)
-        #expect(zone.dateOfExpiry == storedPassport.dateOfExpiry)
+        #expect(zone.dateOfBirth == nil)
+        #expect(zone.dateOfExpiry == nil)
         #expect(zone.issuingCountry == storedPassport.issuingCountry)
         #expect(zone.nationality == storedPassport.nationality)
     }
 
-    @Test func examplePassportPrintsValidLines() throws {
+    @Test func examplePassportPrintsLinesThatReadButForTheDates() throws {
         let lines = PassportPrintedLines(template: .examplePassport).lines
         let zone = try #require(PassportMachineReadableZone(firstLine: lines[0], secondLine: lines[1], today: Date(timeIntervalSince1970: 1_795_000_000)))
-        #expect(zone.passesAllChecks)
+        #expect(zone.unreadFields == [.dateOfBirth, .dateOfExpiry])
+        #expect(zone.passesCompositeCheck)
     }
 }
 

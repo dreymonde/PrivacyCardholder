@@ -22,7 +22,7 @@ extension HostedTests {
             case shownPageDeleted
         }
 
-        static let passport = TestSupport.walletCard(id: "passport", title: "Passport", cardType: .passport, frontImage: TestSupport.cardFront)
+        static let passport = TestSupport.walletCard(id: "passport", cardType: .passport, frontImage: TestSupport.cardFront)
         static let pagePhoto = UIGraphicsImageRenderer(size: CGSize(width: 125, height: 88)).image { context in
             UIColor.systemGray.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 125, height: 88))
@@ -53,7 +53,7 @@ extension HostedTests {
                 }
 
                 // Edit card's sheet lays the page out again as it goes.
-                pageViewController.view.setNeedsLayout()
+                pageViewController.setNeedsCardLayout()
                 pageViewController.view.layoutIfNeeded()
                 let panelsOnScreen = pageViewController.view.descendants(of: WalletCardPagePanelView.self).filter { panel in
                     let frame = panel.convert(panel.bounds, to: window)
@@ -131,7 +131,7 @@ extension HostedTests {
         /// that start again would read another database.
         static func saved(_ item: WalletCardStackItem) -> WalletCardStackItem {
             var card = item.walletCard.card
-            card.title = "Passport, edited"
+            card.updatedAt += 1
             return WalletCardStackItem(
                 id: item.id,
                 walletCard: WalletCardWithImagesWithTemplate(

@@ -25,7 +25,6 @@ extension HostedTests {
             @Dependency(\.defaultDatabase) var database
             let card = TestSupport.walletCard(
                 id: "certificate",
-                title: "Certificate",
                 cardType: .other,
                 frontImage: TestSupport.plainPhoto(standingPhotoSize),
                 template: .otherCard(WalletOtherCardTemplate(title: "Certificate", shape: shape))

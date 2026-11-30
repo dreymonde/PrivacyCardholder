@@ -44,11 +44,15 @@ final class SettingsViewController: UIViewController {
         case transferCards
         case securityOverview
         case openSource
+        case privacyPolicy
         case licenses
     }
 
+    static let supportAddress = "support@privacycardholder.org"
+
     @FetchOne(AppSettings.all, scheduler: .mainQueue) private var storedSettings: AppSettings?
     @Dependency(\.defaultDatabase) private var database
+    @Dependency(\.openURL) private var openURL
 
     private var settings: AppSettings {
         storedSettings ?? AppSettings()
@@ -62,7 +66,9 @@ final class SettingsViewController: UIViewController {
     private let transferCardsRow = SettingsRow(title: "Transfer Cards", accessory: .disclosure)
     private let securityOverviewRow = SettingsRow(title: "Security Overview", accessory: .disclosure)
     private let openSourceRow = SettingsRow(title: "Our Open Source Pledge", accessory: .disclosure)
+    private let privacyPolicyRow = SettingsRow(title: "Privacy Policy", accessory: .disclosure)
     private let licensesRow = SettingsRow(title: "Licenses", accessory: .disclosure)
+    private let contactSupportRow = SettingsRow(title: "Contact Support", accessory: .link)
 
     init(appVersion: AppVersion) {
         self.appVersion = appVersion
@@ -94,7 +100,8 @@ final class SettingsViewController: UIViewController {
         pageView.addFooter("Rounds the card's corners on PDF pages and combined images.")
         pageView.addGroup(SettingsGroupView(rows: [transferCardsRow]))
         pageView.addHeading("About")
-        pageView.addGroup(SettingsGroupView(rows: [securityOverviewRow, openSourceRow, licensesRow]))
+        pageView.addGroup(SettingsGroupView(rows: [securityOverviewRow, openSourceRow, privacyPolicyRow, licensesRow]))
+        pageView.addGroup(SettingsGroupView(rows: [contactSupportRow]))
         pageView.add(makeFoot(), spacingBefore: 28)
 
         for (page, row) in [
@@ -103,12 +110,17 @@ final class SettingsViewController: UIViewController {
             (.transferCards, transferCardsRow),
             (.securityOverview, securityOverviewRow),
             (.openSource, openSourceRow),
+            (.privacyPolicy, privacyPolicyRow),
             (.licenses, licensesRow),
         ] {
             row.addAction(UIAction { [weak self] _ in
                 self?.open(page, animated: true)
             }, for: .touchUpInside)
         }
+
+        contactSupportRow.addAction(UIAction { [weak self] _ in
+            self?.contactSupport()
+        }, for: .touchUpInside)
 
         roundedCornersRow.toggle.addAction(UIAction { [weak self] _ in
             self?.storeRoundedCorners()
@@ -132,6 +144,25 @@ final class SettingsViewController: UIViewController {
         } != nil
         if !isStored {
             roundedCornersRow.toggle.setOn(!isOn, animated: true)
+        }
+    }
+
+    /// A draft to support in the mail app, its subject naming the version and build.
+    static func supportMailURL(appVersion: AppVersion) -> URL {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = supportAddress
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: "Privacy Cardholder \(appVersion.version) (\(appVersion.build))"),
+        ]
+        return components.url!
+    }
+
+    private func contactSupport() {
+        let url = Self.supportMailURL(appVersion: appVersion)
+        let openURL = openURL
+        Task {
+            await openURL(url)
         }
     }
 
@@ -159,6 +190,8 @@ final class SettingsViewController: UIViewController {
             SecurityOverviewViewController()
         case .openSource:
             OpenSourceViewController()
+        case .privacyPolicy:
+            PrivacyPolicyViewController()
         case .licenses:
             LicensesViewController()
         }

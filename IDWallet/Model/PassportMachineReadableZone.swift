@@ -17,6 +17,10 @@ struct PassportMachineReadableZone: Equatable {
 
     static let lineLength = 44
 
+    /// What the lines the app draws on a card hold for a date. A stored date is text as printed
+    /// or typed, which can't be read back into a day.
+    static let drawnDate = "<<<<<<"
+
     /// Both lines as read, normalized: uppercased, without spaces, with `«` read as `<<`, and with
     /// fillers dropped from the end of the first line put back.
     let lines: [String]
@@ -27,10 +31,10 @@ struct PassportMachineReadableZone: Equatable {
     let givenNames: String?
     let documentNumber: String?
     let nationality: DocumentCountry?
-    let dateOfBirth: Day?
+    let dateOfBirth: CalendarDay?
     /// `M`, `F` or `X`; the lines write an unspecified sex as `<`, which the page prints as `X`.
     let sex: String?
-    let dateOfExpiry: Day?
+    let dateOfExpiry: CalendarDay?
     let personalNumber: String?
     /// Fields left empty because their check digit failed, or because they hold no valid date.
     let unreadFields: Set<CheckedField>
@@ -164,10 +168,27 @@ struct PassportMachineReadableZone: Equatable {
     }
 
     /// Uppercased and without spaces, with a `«` some text recognition reads for two fillers
-    /// written as them.
+    /// written as them, and with Cyrillic and Greek letters that look like Latin ones written as
+    /// those.
     static func normalized(_ line: String) -> String {
-        line.uppercased().replacingOccurrences(of: "«", with: "<<").filter { !$0.isWhitespace }
+        String(
+            line.uppercased()
+                .replacingOccurrences(of: "«", with: "<<")
+                .filter { !$0.isWhitespace }
+                .map { latinLetterForLookalike[$0] ?? $0 }
+        )
     }
+
+    /// The lines hold only Latin letters, but Vision, reading for English, can give a Cyrillic or
+    /// Greek capital for the Latin one it looks like, as it read "РK9034571" on a card.
+    private static let latinLetterForLookalike: [Character: Character] = [
+        // Cyrillic
+        "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C",
+        "Т": "T", "У": "Y", "Х": "X", "І": "I", "Ј": "J", "Ѕ": "S", "Ԛ": "Q", "Ԝ": "W",
+        // Greek
+        "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N",
+        "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X",
+    ]
 
     static func isLineCharacter(_ character: Character) -> Bool {
         character == "<" || (character.isASCII && (character.isUppercase || character.isNumber))
@@ -203,7 +224,7 @@ struct PassportMachineReadableZone: Equatable {
 
     /// `YYMMDD`. A birth date takes the latest century that puts it no later than `today`; an
     /// expiry date is in this century unless that would put it over 50 years ahead.
-    private static func day(_ field: String, today: Date, isExpiry: Bool) -> Day? {
+    private static func day(_ field: String, today: Date, isExpiry: Bool) -> CalendarDay? {
         guard field.allSatisfy({ $0.isASCII && $0.isNumber }), let twoDigitYear = Int(field.prefix(2)) else {
             return nil
         }
@@ -222,10 +243,9 @@ struct PassportMachineReadableZone: Equatable {
                 year -= 100
             }
         }
-        let components = DateComponents(calendar: calendar, year: year, month: month, day: dayOfMonth)
-        guard components.isValidDate, let month, let dayOfMonth else {
+        guard let month, let dayOfMonth else {
             return nil
         }
-        return Day(string: String(format: "%02d-%02d-%04d", dayOfMonth, month, year))
+        return CalendarDay(year: year, month: month, day: dayOfMonth)
     }
 }

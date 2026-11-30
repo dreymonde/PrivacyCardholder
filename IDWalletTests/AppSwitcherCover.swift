@@ -90,6 +90,32 @@ extension HostedTests {
             try await failingDetach.end(on: database)
         }
 
+        /// Send asks for Face ID or the passcode over its own screen, which shows no card.
+        @Test func theAppsOwnPromptBringsUpNoCover() async throws {
+            walletPresentation.isWalletPresented = true
+
+            await AppSwitcherPrivacyCover.withoutCoverOnDeactivation {
+                notificationCenter.post(name: UIScene.willDeactivateNotification, object: scene)
+            }
+
+            #expect(!isCovered)
+            notificationCenter.post(name: UIScene.willDeactivateNotification, object: scene)
+            #expect(isCovered)
+            try await activate()
+        }
+
+        @Test func enteringTheBackgroundDuringTheAppsOwnPromptCoversTheWallet() async throws {
+            walletPresentation.isWalletPresented = true
+
+            await AppSwitcherPrivacyCover.withoutCoverOnDeactivation {
+                notificationCenter.post(name: UIScene.willDeactivateNotification, object: scene)
+                notificationCenter.post(name: UIScene.didEnterBackgroundNotification, object: scene)
+            }
+
+            #expect(isCovered)
+            try await activate()
+        }
+
         @Test func aDeactivationWithTheWalletPresentedCoversIt() async throws {
             walletPresentation.isWalletPresented = true
 

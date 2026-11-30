@@ -23,10 +23,10 @@ struct WalletIdentityCardTemplateV2: VersionedCodable, Hashable {
     var fullName: String?
     var sex: String?
     var nationality: DocumentCountry?
-    var dateOfBirth: Day?
+    var dateOfBirth: CardDate?
     
-    var dateOfIssue: Day?
-    var dateOfExpiry: Day?
+    var dateOfIssue: CardDate?
+    var dateOfExpiry: CardDate?
     
     var additionalCopyableFields: [String: String]
     var additionalNonCopyableFields: [String: String]
@@ -70,10 +70,10 @@ struct WalletIdentityCardTemplateV1: VersionedCodable, Hashable {
     var fullName: String?
     var sex: String?
     var nationality: Locale.Region?
-    var dateOfBirth: Day?
+    var dateOfBirth: CardDate?
     
-    var dateOfIssue: Day?
-    var dateOfExpiry: Day?
+    var dateOfIssue: CardDate?
+    var dateOfExpiry: CardDate?
     
     var additionalCopyableFields: [String: String]
     var additionalNonCopyableFields: [String: String]
@@ -110,39 +110,14 @@ extension Locale.Region {
     }
 }
 
-struct Day: Equatable, Hashable, Codable {
-    private static let formatter: DateFormatter = {
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.dateFormat = "dd-MM-yyyy"
-        return dateFormatter
-    }()
-    
-    var string: String
-    
-    init(string: String) {
-        self.string = string
-    }
-    
-    init(date: Date) {
-        self.string = Day.formatter.string(from: date)
-    }
-    
-    static var today: Day {
-        return Day(date: Date())
-    }
-    
-    func date() -> Date {
-        if let fromString = Day.formatter.date(from: string) {
-            return fromString
-        } else {
-            reportIssue("Invalid Day object: \(string), returning distantFuture")
-            return .distantFuture
-        }
-    }
-    
-    func formatted() -> String {
-        date().formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.defaultDigits))
+/// A date on a card, as it was read or typed. It is never parsed: dates are printed in too many
+/// orders and calendars to read one back reliably.
+struct CardDate: Hashable, Codable {
+    var text: String
+
+    /// Dates were once stored parsed, day first, under this key. Those stay as stored.
+    private enum CodingKeys: String, CodingKey {
+        case text = "string"
     }
 }
 

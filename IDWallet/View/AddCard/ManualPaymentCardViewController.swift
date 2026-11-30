@@ -112,11 +112,6 @@ struct ManualPaymentCardDraft: Equatable {
         hasWholeCardNumber && (expires.isEmpty || ManualPaymentCardFormatting.isWholeExpiry(expires))
     }
 
-    var title: String {
-        let title = [template.bankName, template.cardSubtitle].compactMap { $0 }.joined(separator: " ")
-        return title.isEmpty ? AddCardType.payment.name : title
-    }
-
     /// A stored payment card that has no photo, to change its details.
     init?(editing walletCard: WalletCardWithImagesWithTemplate) {
         guard walletCard.frontImage == nil, case .creditCard(let template)? = walletCard.template?.template.current else {
@@ -158,7 +153,7 @@ struct ManualPaymentCardDraft: Equatable {
     /// Adds the card to the wallet, with no photos.
     func save(in database: any DatabaseWriter) throws {
         let cardID = WalletCardID.unique()
-        let card = WalletCard(id: cardID, title: title, cardType: AddCardType.payment.storedCardType)
+        let card = WalletCard(id: cardID, cardType: AddCardType.payment.storedCardType)
         let storedTemplate = WalletCardTemplate(cardID: cardID, template: .creditCard(template))
         try database.write { db in
             try WalletCard.insert { card }.execute(db)
@@ -172,10 +167,8 @@ struct ManualPaymentCardDraft: Equatable {
             throw ManualPaymentCardError.notPaymentCard
         }
         let cardID = walletCard.card.id
-        let title = title
         let template = WalletCardTemplate.VersionedTemplate.creditCard(template(replacing: stored))
         try database.write { db in
-            try WalletCard.find(cardID).update { $0.title = title }.execute(db)
             try WalletCardTemplate.find(cardID).update { $0.template = #bind(template) }.execute(db)
         }
     }

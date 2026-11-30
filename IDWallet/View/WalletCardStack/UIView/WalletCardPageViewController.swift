@@ -23,6 +23,7 @@ final class WalletCardPageViewController: UIViewController {
 
     private let configuration = WalletCardStackConfiguration()
     private let scrollView = UIScrollView()
+    private let content = WalletCardPageContentView()
     private let cardArea = UIView()
     private var cardAreaHeight: NSLayoutConstraint?
     private(set) var passportPages: WalletCardPassportPages?
@@ -72,7 +73,13 @@ final class WalletCardPageViewController: UIViewController {
         if let shownPassportPageID {
             passportPages?.showPage(withID: shownPassportPageID, of: item.walletCard.card.id, animated: false)
         }
-        view.setNeedsLayout()
+        setNeedsCardLayout()
+    }
+
+    /// Lays the card and a passport's pages out again on the next layout pass. Marking the
+    /// controller's view isn't enough: the card is laid out with the scroll view's content.
+    func setNeedsCardLayout() {
+        content.setNeedsLayout()
     }
 
     func turnOverCard(animated: Bool) {
@@ -91,7 +98,6 @@ final class WalletCardPageViewController: UIViewController {
         view.addSubview(scrollView)
         scrollView.pin()
 
-        let content = UIView()
         scrollView.addSubview(content)
         content.pin(to: scrollView.contentLayoutGuide)
         content.pin(\.widthAnchor, to: scrollView.frameLayoutGuide.widthAnchor)
@@ -131,6 +137,9 @@ final class WalletCardPageViewController: UIViewController {
         longPress.minimumPressDuration = 0.3
         cardView.addGestureRecognizer(longPress)
 
+        content.$didLayoutSubviews.delegate(to: self) { (self, _) in
+            self.layoutCard()
+        }
         detailsView.$didTapTurnOver.delegate(to: self) { (self, _) in
             self.turnOverCard(animated: true)
         }
@@ -148,8 +157,7 @@ final class WalletCardPageViewController: UIViewController {
     }
 
     /// The photo fits whole inside the card's area, centred.
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
+    private func layoutCard() {
         let placement = WalletCardScaledPlacement(
             photoAspectRatio: item.walletCard.photoAspectRatio(default: configuration.cardAspectRatio),
             cardSize: cardArea.bounds.size,
@@ -229,6 +237,18 @@ final class WalletCardPageViewController: UIViewController {
             return
         }
         didLongPressCard(self, item)
+    }
+}
+
+/// Lays out the card once the card area has its frame. The controller's `viewDidLayoutSubviews`
+/// is too early: Auto Layout sizes the scroll view's content in a later pass, and on iOS 18
+/// nothing calls `viewDidLayoutSubviews` again after it.
+private final class WalletCardPageContentView: UIView {
+    @Delegated var didLayoutSubviews: (WalletCardPageContentView) -> Void
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        didLayoutSubviews(self)
     }
 }
 

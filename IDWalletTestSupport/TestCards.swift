@@ -4,6 +4,7 @@
 //
 
 import SQLiteData
+import Testing
 import UIKit
 @testable import IDWallet
 
@@ -39,15 +40,22 @@ extension TestSupport {
 
     /// The card's front lying on a desk, as a photo from the camera or the library would show it:
     /// at scale 1, like a photo, so points and the pixels Vision reports agree.
-    static let cardPhoto: UIImage = {
+    static let cardPhoto = photoOnDesk(of: cardFront)
+
+    /// `face` lying in `rect` on a desk, in a photo 1200 × 1600 at scale 1. A photo cut out to a
+    /// card's edges is clipped to `cornerRadius` first, so the desk shows at its corners.
+    static func photoOnDesk(of face: UIImage, at rect: CGRect = cardInPhoto, cornerRadius: CGFloat = 0) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         return UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 1600), format: format).image { context in
             UIColor(red: 0.42, green: 0.36, blue: 0.30, alpha: 1).setFill()
             context.fill(CGRect(x: 0, y: 0, width: 1200, height: 1600))
-            cardFront.draw(in: cardInPhoto)
+            if cornerRadius > 0 {
+                UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).addClip()
+            }
+            face.draw(in: rect)
         }
-    }()
+    }
 
     static let cardInPhoto = CGRect(x: 150, y: 590, width: 900, height: 900 / 1.586)
 
@@ -56,7 +64,6 @@ extension TestSupport {
     /// A card as the database returns it, with fixed dates so nothing derived from them moves.
     static func walletCard(
         id: String = "snapshot-card",
-        title: String = "Sample",
         cardType: CardType = .creditCard,
         frontImage: UIImage? = nil,
         backImage: UIImage? = nil,
@@ -64,7 +71,7 @@ extension TestSupport {
     ) -> WalletCardWithImagesWithTemplate {
         let cardID = WalletCardID(rawValue: id)
         return WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: cardID, title: title, cardType: cardType, createdAt: fixedDate, updatedAt: fixedDate),
+            card: WalletCard(id: cardID, cardType: cardType, createdAt: fixedDate, updatedAt: fixedDate),
             frontImage: frontImage.map { WalletCardFrontImage(cardID: cardID, full: .jpeg($0)) },
             backImage: backImage.map { WalletCardBackImage(cardID: cardID, full: .jpeg($0)) },
             template: template.map { WalletCardTemplate(cardID: cardID, template: $0, updatedAt: fixedDate) }
@@ -87,15 +94,15 @@ extension TestSupport {
 
     static let identityTemplate = WalletIdentityCardTemplate(
         issuingCountry: .region(Locale.Region("SK")),
-        documentType: "Identity Card",
-        documentCategory: "Temporary",
-        documentNumber: "ID0114457",
+        documentType: "Residence Card",
+        documentCategory: "Prechodný pobyt",
+        documentNumber: "US78456293",
         fullName: "ALEX MORGAN",
         sex: "F",
         nationality: .region(Locale.Region("US")),
-        dateOfBirth: Day(string: "08-08-1988"),
-        dateOfIssue: Day(string: "20-08-2020"),
-        dateOfExpiry: Day(string: "30-06-2030"),
+        dateOfBirth: CardDate(text: "14.07.1990"),
+        dateOfIssue: CardDate(text: "23.11.2026"),
+        dateOfExpiry: CardDate(text: "22.11.2031"),
         additionalCopyableFields: [:],
         additionalNonCopyableFields: [:],
         primaryColor: HEXColorAsset(universal: HEXColor(hex: 0x496ACB)),
@@ -105,44 +112,87 @@ extension TestSupport {
 
     static let northwindCard = walletCard(
         id: "northwind",
-        title: "Northwind Bank",
         cardType: .creditCard,
         frontImage: cardFront,
         backImage: cardBack,
         template: .creditCard(northwindTemplate)
     )
 
+    /// The front of the Slovak residence card in `identityTemplate`, as a photo cut out to the card,
+    /// at scale 1. It has no back.
+    static let identityCardPhoto = fixturePhoto(named: "slovak-identity-card")
+
+    /// A PNG from `IDWalletTestSupport/Fixtures`, at scale 1 like a photo.
+    private static func fixturePhoto(named name: String) -> UIImage {
+        let bundle = Bundle(for: TestSupportBundle.self)
+        let url = bundle.url(forResource: name, withExtension: "png")
+            ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "Fixtures")
+        guard let url, let image = UIImage(contentsOfFile: url.path) else {
+            Issue.record("\(name).png is missing from the test bundle")
+            return UIImage()
+        }
+        return image
+    }
+
     static let identityCard = walletCard(
         id: "identity",
-        title: "Identity card",
         cardType: .idCard,
+        frontImage: identityCardPhoto,
         template: .identityCard(identityTemplate)
     )
 
-    static let harborCard = walletCard(
-        id: "harbor",
-        title: "Harbor Credit Union",
+    /// The Fëanor nasjonalbank Mastercard in `feanorTemplate`, as photos cut out to the card, at
+    /// scale 1. It is the main payment card everywhere but the logic tests that scan a card or read
+    /// its text, which use the drawn Northwind card.
+    static let feanorCardFront = fixturePhoto(named: "feanor-payment-card-front")
+    static let feanorCardBack = fixturePhoto(named: "feanor-payment-card-back")
+
+    static let feanorTemplate = WalletCreditCardTemplate(
+        bankName: "Fëanor nasjonalbank",
+        primaryColor: HEXColorAsset(universal: HEXColor(hex: 0x364154)),
+        secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0x4A566E)),
+        paymentCardNumber: PaymentCardNumber(rawValue: "5412750012349876"),
+        cardholderName: "ERIK SOLHEIM",
+        expirationDate: "09/29",
+        cvv: "847",
+        issuer: .mastercard,
+        issuerLogoMode: .fullColor
+    )
+
+    static let feanorCard = walletCard(
+        id: "feanor",
         cardType: .creditCard,
+        frontImage: feanorCardFront,
+        backImage: feanorCardBack,
+        template: .creditCard(feanorTemplate)
+    )
+
+    /// The front of the Bank HaAchadot Visa, as a photo cut out to the card, at scale 1. It has no
+    /// back.
+    static let haAchadotCardPhoto = fixturePhoto(named: "ha-achadot-payment-card")
+
+    static let haAchadotCard = walletCard(
+        id: "ha-achadot",
+        cardType: .creditCard,
+        frontImage: haAchadotCardPhoto,
         template: .creditCard(WalletCreditCardTemplate(
-            bankName: "Harbor Credit Union",
-            cardSubtitle: "credit",
-            primaryColor: HEXColorAsset(universal: HEXColor(hex: 0x2F3B36)),
-            secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0x56685F)),
-            paymentCardNumber: PaymentCardNumber(rawValue: "5555555555554444"),
-            cardholderName: "JANE APPLESEED",
+            bankName: "Bank HaAchadot",
+            primaryColor: HEXColorAsset(universal: HEXColor(hex: 0x8BD7A5)),
+            secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0xBCE5CA)),
+            textColor: HEXColor(hex: 0x1D1D1F),
+            paymentCardNumber: PaymentCardNumber(rawValue: "4000123456789010"),
+            cardholderName: "NOAM LEVI",
             expirationDate: "08/28",
-            cvv: "321",
-            issuer: .mastercard,
-            issuerLogoMode: .monochrome
+            issuer: .visa,
+            issuerLogoMode: .fullColor
         ))
     )
 
-    static let walletCards = [northwindCard, identityCard, harborCard]
+    static let walletCards = [feanorCard, identityCard, haAchadotCard]
 
     /// A card of no listed type, saved from its photo alone, so Group by Type shows Other cards.
     static let otherCard = walletCard(
         id: "other",
-        title: "Library card",
         cardType: .other,
         frontImage: blankCardFront
     )
@@ -160,7 +210,6 @@ extension TestSupport {
     /// A square document, the tallest a card gets in the wallet.
     static let squareCard = walletCard(
         id: "square",
-        title: "Square document",
         cardType: .vehicleRegistration,
         frontImage: plainPhoto(CGSize(width: 800, height: 800)),
         template: .vehicleRegistration(WalletVehicleRegistrationTemplate(plateNumber: "BA 123 XY", make: "Volkswagen", model: "Golf"))
@@ -169,7 +218,6 @@ extension TestSupport {
     /// A document much wider than a card.
     static let wideDocumentCard = walletCard(
         id: "wide-document",
-        title: "Wide document",
         cardType: .vehicleRegistration,
         frontImage: plainPhoto(CGSize(width: 900, height: 420), color: UIColor(red: 0.80, green: 0.84, blue: 0.93, alpha: 1)),
         template: .vehicleRegistration(WalletVehicleRegistrationTemplate(plateNumber: "KE 456 ZZ"))
@@ -190,5 +238,14 @@ extension TestSupport {
                 }
             }
         }
+    }
+}
+
+private final class TestSupportBundle {}
+
+extension TestSupport {
+    /// The title the wallet shows for a card of `cardType` with these details.
+    static func title(of draft: CardDetailsDraft, as cardType: AddCardType) -> String {
+        walletCard(cardType: cardType.storedCardType, template: draft.makeTemplate(for: cardType)).title
     }
 }

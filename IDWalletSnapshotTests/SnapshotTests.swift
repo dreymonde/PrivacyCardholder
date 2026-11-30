@@ -96,32 +96,35 @@ struct SnapshotTests {
 
     // MARK: Sample data
 
+    /// The text Vision reads on `TestSupport.identityCardPhoto`.
     static let identityRecognizedTexts: [RecognizedCardText] = [
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000010")!, side: .front, text: "SVKU", boundingBox: CGRect(x: 0.05140187028816197, y: 0.06666666648148145, width: 0.20327102803738317, height: 0.10000000000000009)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000011")!, side: .front, text: "IDENTITY CARD", boundingBox: CGRect(x: 0.29672896948014027, y: 0.059259259444444434, width: 0.1985981308411215, height: 0.03703703703703709)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000012")!, side: .front, text: "Name", boundingBox: CGRect(x: 0.37818483485018006, y: 0.28736260344636455, width: 0.06839668416531286, height: 0.04008960723876953)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000013")!, side: .front, text: "ALEX MORGAN", boundingBox: CGRect(x: 0.3750000049054718, y: 0.34210526273599673, width: 0.2708333273914373, height: 0.059746588601006345)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000014")!, side: .front, text: "Sex", boundingBox: CGRect(x: 0.37850467257009346, y: 0.44444444418518514, width: 0.03738317757009346, height: 0.025925925925925908)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000015")!, side: .front, text: "F", boundingBox: CGRect(x: 0.37616822408878503, y: 0.4925925928148147, width: 0.021028037383177545, height: 0.03703703703703709)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000016")!, side: .front, text: "Nationality", boundingBox: CGRect(x: 0.46487796682744026, y: 0.44018364091770523, width: 0.1076272447532583, height: 0.03815123593365699)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000017")!, side: .front, text: "USA", boundingBox: CGRect(x: 0.46728971998961577, y: 0.4888888887242798, width: 0.06542056074766356, height: 0.0444444444444444)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000018")!, side: .front, text: "Category", boundingBox: CGRect(x: 0.3804544670856304, y: 0.5777832643143732, width: 0.08734008753411127, height: 0.03032481228863748)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000019")!, side: .front, text: "TEMPORARY", boundingBox: CGRect(x: 0.37616822537642775, y: 0.6259259257201646, width: 0.19392523364485986, height: 0.0444444444444444)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000020")!, side: .front, text: "ID0114457", boundingBox: CGRect(x: 0.6939252349182242, y: 0.051851851648148095, width: 0.25467289719626174, height: 0.062962962962963)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000021")!, side: .front, text: "Date of birth", boundingBox: CGRect(x: 0.7733644869937694, y: 0.44074074058641977, width: 0.12149532710280375, height: 0.033333333333333326)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000022")!, side: .front, text: "08/08/1988", boundingBox: CGRect(x: 0.7733644849948079, y: 0.48888888903292194, width: 0.17757009345794383, height: 0.04814814814814816)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000023")!, side: .front, text: "Date of expiry", boundingBox: CGRect(x: 0.7732677610338182, y: 0.5768666971740717, width: 0.13570747197231403, height: 0.03885919782850478)),
-        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000024")!, side: .front, text: "06/30/2030", boundingBox: CGRect(x: 0.7732438427351197, y: 0.624838357242561, width: 0.18248427916910048, height: 0.05402698870058409)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000010")!, side: .front, text: "SVK", boundingBox: CGRect(x: 0.05325443854688209, y: 0.04215456660061245, width: 0.1760355029585799, height: 0.10304449648711955)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000011")!, side: .front, text: "POBYTOVÁ KARTA", boundingBox: CGRect(x: 0.32692307710798824, y: 0.04918032756147539, width: 0.2988165680473373, height: 0.049180327868852514)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000012")!, side: .front, text: "RESIDENCE CARD", boundingBox: CGRect(x: 0.3284023642603551, y: 0.11241217807962534, width: 0.2603550295857988, height: 0.02810304449648704)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000013")!, side: .front, text: "TVWN", boundingBox: CGRect(x: 0.3609467459812623, y: 0.17798594843871973, width: 0.025147928994082802, height: 0.011709601873536313)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000014")!, side: .front, text: "MENO / NAME", boundingBox: CGRect(x: 0.3372781075591716, y: 0.22248243545667445, width: 0.10502958579881655, height: 0.023419203747072626)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000015")!, side: .front, text: "ALEX MORGAN", boundingBox: CGRect(x: 0.3357988151462854, y: 0.255269320973198, width: 0.25591715976331364, height: 0.04683840749414525)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000016")!, side: .front, text: "POHLAVIE / SEX", boundingBox: CGRect(x: 0.337278107285503, y: 0.3372365338407495, width: 0.12426035502958577, height: 0.023419203747072626)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000017")!, side: .front, text: "ŠTÁTNA PRÍSLUŠNOSŤ / NATIONALITY", boundingBox: CGRect(x: 0.511834320247781, y: 0.33255269358899286, width: 0.2943786982248521, height: 0.030444964871194413)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000018")!, side: .front, text: "F", boundingBox: CGRect(x: 0.338757396348003, y: 0.37002341899882907, width: 0.019230769230769218, height: 0.032786885245901676)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000019")!, side: .front, text: "USA", boundingBox: CGRect(x: 0.5118343198317308, y: 0.3723653398126463, width: 0.05769230769230771, height: 0.0374707259953162)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000020")!, side: .front, text: "DÁTUM NARODENIA / DATE OF BIRTH", boundingBox: CGRect(x: 0.337278104127219, y: 0.4355971893911007, width: 0.2618343195266272, height: 0.030444964871194413)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000021")!, side: .front, text: "14.07.1990", boundingBox: CGRect(x: 0.3372781050443787, y: 0.47306791576112417, width: 0.1464497041420118, height: 0.03981264637002335)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000022")!, side: .front, text: "PLATNOST DO / CARD EXPIRY", boundingBox: CGRect(x: 0.6272189376109468, y: 0.44028103026932086, width: 0.21597633136094674, height: 0.02810304449648704)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000023")!, side: .front, text: "22.11.2031", boundingBox: CGRect(x: 0.6272189350591716, y: 0.47540983648711943, width: 0.14201183431952658, height: 0.042154566744730726)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000024")!, side: .front, text: "DRUH POBYTU / TYPE OF PERMIT", boundingBox: CGRect(x: 0.337278104275148, y: 0.5433255266744731, width: 0.24704142011834324, height: 0.025761124121779888)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000025")!, side: .front, text: "PRECHODNY POBYT", boundingBox: CGRect(x: 0.33875739808616867, y: 0.5807962528249415, width: 0.26183431952662717, height: 0.03512880562060883)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000026")!, side: .front, text: "POZNÁMKY / REMARKS", boundingBox: CGRect(x: 0.336953452682387, y: 0.6561449811436895, width: 0.18399374019464793, height: 0.03565699825242197)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000027")!, side: .front, text: "ZAMESTNANIE", boundingBox: CGRect(x: 0.33727810752794213, y: 0.6955503511839708, width: 0.1834319526627219, height: 0.032786885245901676)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000028")!, side: .front, text: "РK9034571", boundingBox: CGRect(x: 0.7396449713325938, y: 0.05386416850117093, width: 0.2204142011834319, height: 0.051522248243559776)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000029")!, side: .front, text: "SPECIMEN", boundingBox: CGRect(x: 0.7834820195274181, y: 0.21297233774713487, width: 0.22684837657319012, height: 0.4719666742329296)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000030")!, side: .front, text: "ČÍSLO DOKLADU / DOCUMENT NO.", boundingBox: CGRect(x: 0.04437869509985218, y: 0.8641686179156909, width: 0.25591715976331364, height: 0.02810304449648704)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000031")!, side: .front, text: "US78456293", boundingBox: CGRect(x: 0.045857989023668604, y: 0.9039812645081967, width: 0.17159763313609466, height: 0.03512880562060894)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000032")!, side: .front, text: "VYDÁVA / ISSUING AUTHORITY", boundingBox: CGRect(x: 0.35355029784270214, y: 0.8641686181303668, width: 0.23816568047337278, height: 0.025761124121779888)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000033")!, side: .front, text: "MV SR - OCP", boundingBox: CGRect(x: 0.35650887693364325, y: 0.9063231848778855, width: 0.16715976331360943, height: 0.032786885245901676)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000034")!, side: .front, text: "DATUM VYDANIA / DATE OF ISSUE", boundingBox: CGRect(x: 0.6523668618713018, y: 0.8618266980288837, width: 0.24408284023668636, height: 0.025761124121779888)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000035")!, side: .front, text: "23.11.2026", boundingBox: CGRect(x: 0.6508875740877712, y: 0.9016393445940671, width: 0.13905325443786987, height: 0.03981264637002335)),
     ]
-
-    /// The front of the identity card in `identityTemplate`, as a photo cut out to the card: at
-    /// scale 1, like a photo.
-    @MainActor
-    static let identityCardPhoto: UIImage = {
-        let renderer = ImageRenderer(content: IdentityCardView(template: TestSupport.identityTemplate).frame(width: 856, height: 540))
-        renderer.scale = 1
-        return renderer.uiImage ?? UIImage()
-    }()
 
     // MARK: Other cards
 
@@ -172,13 +175,27 @@ struct SnapshotTests {
         }
     }
 
-    /// A health insurance card, the size of a payment card.
-    static let insuranceCardDocument = SampleOtherDocument(
-        size: CGSize(width: 856, height: 540),
-        band: UIColor(red: 0.12, green: 0.42, blue: 0.47, alpha: 1),
-        heading: "CITY HEALTH",
-        lines: [("Health insurance card", 0.045, .regular), ("80 4210 5566", 0.07, .semibold), ("ALEX MORGAN", 0.05, .medium)],
-        firstTextID: 200
+    /// A specimen health insurance card wider than a payment card, as a photo cut out to the card,
+    /// at scale 1, with the text Vision read on it once on macOS (`.accurate`, no language
+    /// correction), in its order and spelling.
+    static let insuranceCardDocument = SampleDocument(
+        photo: ScanFixtures.photo("ezra-health-card"),
+        recognizedTexts: [
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000400")!, side: .front, text: ",EZRA HEALTHCARE", boundingBox: CGRect(x: 0.135174414929233, y: 0.11609498682916097, width: 0.5014534984845571, height: 0.0738786271039178)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000401")!, side: .front, text: "RxBIN: 610011", boundingBox: CGRect(x: 0.03924418752176938, y: 0.2902374682583754, width: 0.22674418236925192, height: 0.042703709321863514)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000402")!, side: .front, text: "RxPCN: EZRX", boundingBox: CGRect(x: 0.037790699575693115, y: 0.3482352941101793, width: 0.20058138753466037, height: 0.04235294117647059)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000403")!, side: .front, text: "RxGrp:EZHCOMM", boundingBox: CGRect(x: 0.03633720606563398, y: 0.401055409080455, width: 0.28197674924227856, height: 0.05540897144990797)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000404")!, side: .front, text: "ID:", boundingBox: CGRect(x: 0.03197674472608976, y: 0.5540897110075479, width: 0.049418602582704224, height: 0.039577834185431926)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000405")!, side: .front, text: "06000628", boundingBox: CGRect(x: 0.03483929357087671, y: 0.6116530487876243, width: 0.23410048015377063, height: 0.07220841351677398)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000406")!, side: .front, text: "Name:", boundingBox: CGRect(x: 0.03921456614409495, y: 0.7623202658508099, width: 0.0916290085550417, height: 0.04264179005342372)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000407")!, side: .front, text: "MARIIA SHEVCHENKO", boundingBox: CGRect(x: 0.03750000140169128, y: 0.8176470593981457, width: 0.5583333227918555, height: 0.09176470588235297)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000408")!, side: .front, text: "Ezra Healthcare", boundingBox: CGRect(x: 0.7180232540225868, y: 0.07882352971542672, width: 0.2281976808538091, height: 0.04823529411764704)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000409")!, side: .front, text: "Health Plan", boundingBox: CGRect(x: 0.7179804172339115, y: 0.1393708272229892, width: 0.16578335342011918, height: 0.051073648789349724)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000410")!, side: .front, text: "Health Plan HMO", boundingBox: CGRect(x: 0.636627907530738, y: 0.30823529474372047, width: 0.324127908815374, height: 0.05882352941176472)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000411")!, side: .front, text: "Individual", boundingBox: CGRect(x: 0.7790697736608831, y: 0.39313984127042856, width: 0.18604650151544289, height: 0.055408971449908195)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000412")!, side: .front, text: "Member ID: EH5050001", boundingBox: CGRect(x: 0.6148255835192175, y: 0.5117647047705434, width: 0.34593022796156503, height: 0.047602049883674225)),
+            RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000413")!, side: .front, text: "Issuer: 75240", boundingBox: CGRect(x: 0.7688953494703976, y: 0.5776470592275593, width: 0.19622093161153054, height: 0.045044232536764706)),
+        ]
     )
 
     /// A certificate on a sheet of A-series paper, standing.
@@ -203,34 +220,65 @@ struct SnapshotTests {
 
     static let certificateInPhoto = CGRect(x: 150, y: 160, width: 900, height: 900 * 1.414)
 
-    /// An other card added as card-shaped, with a title, a number and a field of each kind.
+    /// An other card added as any shape, its photo wider than a card, with a title, a number and
+    /// fields of each kind.
     static let insuranceCard = TestSupport.walletCard(
         id: "insurance",
-        title: "Health insurance",
         cardType: .other,
-        frontImage: insuranceCardDocument.image,
+        frontImage: insuranceCardDocument.photo,
         template: .otherCard(WalletOtherCardTemplate(
-            title: "Health insurance",
-            number: "80 4210 5566",
-            additionalCopyableFields: ["Name": "ALEX MORGAN"],
-            additionalNonCopyableFields: ["Insurer": "City Health"]
+            title: "Ezra Healthcare",
+            number: "06000628",
+            shape: .anyShape,
+            additionalCopyableFields: ["Name": "MARIIA SHEVCHENKO", "Member ID": "EH5050001"],
+            additionalNonCopyableFields: ["Plan": "Health Plan HMO Individual"]
         ))
     )
 
     /// An other card added as any shape: its photo keeps the sheet's proportions.
     static let certificateCard = TestSupport.walletCard(
         id: "certificate",
-        title: "Vaccination certificate",
         cardType: .other,
         frontImage: certificateDocument.image,
         template: .otherCard(WalletOtherCardTemplate(title: "Vaccination certificate", number: "VC-2041-7783", shape: .anyShape))
     )
 
+    /// The Fëanor card's front lying on the desk, clipped to an ID-1 card's corners: 3.18 mm on its
+    /// 85.60 mm width.
+    static let feanorPhoto = TestSupport.photoOnDesk(
+        of: TestSupport.feanorCardFront,
+        cornerRadius: TestSupport.cardInPhoto.width * 3.18 / 85.6
+    )
+
+    /// The text Vision recognized on the Fëanor card's front and back photos, recorded once so
+    /// snapshots never run it. The specimen's number, 5412 7500 1234 9876, fails the Luhn check,
+    /// so its last group reads 9875 here for Card details to fill the number.
+    static let feanorRecognizedTexts: [RecognizedCardText] = [
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000200")!, side: .front, text: "Feanor nasjonalbank", boundingBox: CGRect(x: 0.17997809236854467, y: 0.09639099680680374, width: 0.51950816351477, height: 0.09223880064461598)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000201")!, side: .front, text: "5412 7500 1234", boundingBox: CGRect(x: 0.0791666773491615, y: 0.5260303703898199, width: 0.5708333027183439, height: 0.0989696270990269)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000202")!, side: .front, text: "VALID", boundingBox: CGRect(x: 0.3168604656831395, y: 0.7142857140465751, width: 0.0566860465116279, height: 0.02995391729855479)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000203")!, side: .front, text: "THRU", boundingBox: CGRect(x: 0.32122093066860463, y: 0.748847926037675, width: 0.05232558139534882, height: 0.02764976981405065)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000204")!, side: .front, text: "09/29", boundingBox: CGRect(x: 0.3996261466627743, y: 0.7229870093429284, width: 0.13534073105588984, height: 0.05633012850217345)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000205")!, side: .front, text: "9875", boundingBox: CGRect(x: 0.6976243167345996, y: 0.5366274728922275, width: 0.15707694913391856, height: 0.08342708165630086)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000206")!, side: .front, text: "ERIK SOLHEIM", boundingBox: CGRect(x: 0.06249999819222388, y: 0.8456221197548144, width: 0.2892441860465117, height: 0.05351020043428967)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000207")!, side: .front, text: "mastercard", boundingBox: CGRect(x: 0.7674418616071429, y: 0.8940092160440419, width: 0.19186046511627908, height: 0.04838709717458867)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000220")!, side: .back, text: "Fëanor nasjonalbank", boundingBox: CGRect(x: 0.122938527826087, y: 0.042755344489311176, width: 0.29085457271364323, height: 0.0451306413301662)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000221")!, side: .back, text: "Customer Service: +47 23 50 70 00 | fnb.no", boundingBox: CGRect(x: 0.5757121463362068, y: 0.05463182888954865, width: 0.3853073463268366, height: 0.028503562945368266)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000222")!, side: .back, text: "AUTHORIZED SIGNATURE", boundingBox: CGRect(x: 0.05097451025487259, y: 0.3467933492874109, width: 0.24887556221889057, height: 0.026128266033254133)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000223")!, side: .back, text: "CVV", boundingBox: CGRect(x: 0.7736131931141571, y: 0.3467933492874109, width: 0.040479760119940034, height: 0.026128266033254133)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000224")!, side: .back, text: "847", boundingBox: CGRect(x: 0.8080959517883916, y: 0.43705463216830676, width: 0.06296851574212892, height: 0.04750593824228033)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000225")!, side: .back, text: "NOT VALID UNLESS SIGNED", boundingBox: CGRect(x: 0.05097451105697154, y: 0.5368171022713777, width: 0.2698650674662669, height: 0.030878859857482177)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000226")!, side: .back, text: "This card is the property of Fëanor nasjonalbank and must be returned upon request.", boundingBox: CGRect(x: 0.04947526902548717, y: 0.8242280284798099, width: 0.6656671664167916, height: 0.030878859857482177)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000227")!, side: .back, text: "Use of this card constitutes acceptance of the Cardholder Agreement, which includes", boundingBox: CGRect(x: 0.05097451802848565, y: 0.8574821856591449, width: 0.6626686656671664, height: 0.030878859857482177)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000228")!, side: .back, text: "applicable fees, interest rates and other terms. For full terms, visit fnb.no/cards.", boundingBox: CGRect(x: 0.04947526757871056, y: 0.8907363419833729, width: 0.6251874062968517, height: 0.030878859857482177)),
+        RecognizedCardText(id: UUID(uuidString: "00000000-0000-0000-0000-000000000229")!, side: .back, text: "mastercard®", boundingBox: CGRect(x: 0.8185907052754873, y: 0.914489310956057, width: 0.15442278860569714, height: 0.0332541567695962)),
+    ]
+
     static func scannedSide(_ image: UIImage) -> ScannedCardSide {
         ScannedCardSide(
             document: ScannedDocument(
                 image: image,
-                originalImage: TestSupport.cardPhoto,
+                originalImage: feanorPhoto,
                 quad: Quadrilateral(
                     topLeft: CGPoint(x: TestSupport.cardInPhoto.minX, y: TestSupport.cardInPhoto.minY),
                     topRight: CGPoint(x: TestSupport.cardInPhoto.maxX, y: TestSupport.cardInPhoto.minY),
@@ -243,31 +291,37 @@ struct SnapshotTests {
         )
     }
 
-    /// An Israeli passport, in the blues of Israel's.
+    /// The specimen Taiwanese passport in `passportPhotoPage`, in the red and blue of its photo page.
     static let passportTemplate = WalletPassportTemplate(
-        passportNumber: "35418972",
-        surname: "LEVI",
-        givenNames: "DANA",
-        dateOfBirth: Day(string: "08-08-1988"),
-        dateOfIssue: Day(string: "20-08-2020"),
-        dateOfExpiry: Day(string: "19-08-2030"),
-        authority: "Population and Immigration Authority",
-        issuingCountry: .region(Locale.Region("IL")),
-        nationality: .region(Locale.Region("IL")),
-        sex: "F",
-        placeOfBirth: "Jerusalem",
+        passportNumber: "B93472641",
+        surname: "CHEN",
+        givenNames: "PO-HAN",
+        personalNumber: "A129384706",
+        dateOfBirth: CardDate(text: "02/04/1994"),
+        dateOfIssue: CardDate(text: "03/18/2021"),
+        dateOfExpiry: CardDate(text: "03/18/2031"),
+        authority: "Ministry of Foreign Affairs",
+        issuingCountry: .region(Locale.Region("TW")),
+        nationality: .region(Locale.Region("TW")),
+        sex: "M",
+        placeOfBirth: "Taipei City",
         additionalCopyableFields: [:],
         additionalNonCopyableFields: [:],
-        primaryColor: HEXColorAsset(universal: HEXColor(hex: 0x0038B8)),
-        secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0x7FA7D9)),
-        textColor: HEXColorAsset(universal: HEXColor(hex: 0x14284B))
+        primaryColor: HEXColorAsset(universal: HEXColor(hex: 0xA8323E)),
+        secondaryColor: HEXColorAsset(universal: HEXColor(hex: 0x4A6FA5)),
+        textColor: HEXColorAsset(universal: HEXColor(hex: 0x1E2A3A))
     )
+
+    /// The photo page of a specimen Taiwanese passport, as a photo cut out to the page, at scale 1.
+    /// Its machine-readable lines fail their check digits, so the passport scan snapshots read it
+    /// with the lines it should have (`PassportScan.photoPageLines`).
+    static let passportPhotoPage = ScanFixtures.photo("taiwan-passport-photo-page")
 
     /// A two-page PDF, the card's front on the first page and its back on the second, each the size
     /// of a real card on an A4 sheet.
     static func twoPageFile() async throws -> ScanFilePages {
         let card = CGSize(width: 243, height: 153)
-        return try await pdfFile(pages: [(TestSupport.cardFront, card), (TestSupport.cardBack, card)])
+        return try await pdfFile(pages: [(TestSupport.feanorCardFront, card), (TestSupport.feanorCardBack, card)])
     }
 
     /// A PDF of A4 sheets, one image to a sheet at its size in points, centred across the sheet,
@@ -316,10 +370,12 @@ func recordSnapshot(
 }
 
 /// Records a fresh view per appearance, at the size of its frame, at the device's scale unless
-/// told otherwise.
+/// told otherwise. A view that looks the same in both appearances is recorded once, in light, as
+/// `singleImageName`.
 @MainActor
 func recordSnapshot(
     displayScale: CGFloat? = nil,
+    singleImageName: String? = nil,
     _ makeView: () -> UIView,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
@@ -335,6 +391,7 @@ func recordSnapshot(
         makeView,
         applying: { view, style in view.overrideUserInterfaceStyle = style },
         as: .image(drawHierarchyInKeyWindow: true, perceptualPrecision: perceptualPrecision, traits: traits),
+        appearances: singleImageName.map { [SnapshotAppearance(style: .light, name: $0)] } ?? SnapshotAppearance.both,
         fileID: fileID, file: file, testName: testName, line: line, column: column
     )
 }
@@ -396,6 +453,7 @@ private func recordSnapshot<Value>(
     _ makeValue: () async throws -> Value,
     applying applyStyle: (Value, UIUserInterfaceStyle) -> Void,
     as strategy: Snapshotting<Value, UIImage>,
+    appearances: [SnapshotAppearance] = SnapshotAppearance.both,
     fileID: StaticString,
     file: StaticString,
     testName: String,
@@ -403,7 +461,8 @@ private func recordSnapshot<Value>(
     column: UInt
 ) async throws {
     SnapshotArtifacts.redirect()
-    for style in [UIUserInterfaceStyle.light, .dark] {
+    for appearance in appearances {
+        let style = appearance.style
         let profile = SnapshotProfile.isEnabled ? SnapshotProfile(file: file, test: testName, appearance: style) : nil
         let value = try await SnapshotProfile.$current.withValue(profile) {
             try await SnapshotTests.$appearance.withValue(style) { try await makeValue() }
@@ -415,7 +474,7 @@ private func recordSnapshot<Value>(
         let message = verifySnapshot(
             of: value,
             as: strategy,
-            named: style == .dark ? "dark" : "light",
+            named: appearance.name,
             record: .failed,
             fileID: fileID,
             file: file,
@@ -426,6 +485,14 @@ private func recordSnapshot<Value>(
         try SnapshotArtifacts.removeAll()
         profile?.finish(recorded: message != nil)
     }
+}
+
+/// An appearance a snapshot is recorded in, and the name its image gets.
+private struct SnapshotAppearance {
+    let style: UIUserInterfaceStyle
+    let name: String
+
+    static let both = [SnapshotAppearance(style: .light, name: "light"), SnapshotAppearance(style: .dark, name: "dark")]
 }
 
 /// Where SnapshotTesting writes the image of a failed comparison. `.failed` records that image as
@@ -496,20 +563,19 @@ extension ViewImageConfig {
 }
 
 extension SnapshotTests {
-    /// The Israeli passport saved from a photo of its photo page, with a facing page, a cover and a
-    /// visa after it.
+    /// The Taiwanese passport saved from a photo of its photo page, with a facing page, a cover and
+    /// a visa after it.
     static let passportWithPagesCard = TestSupport.walletCard(
         id: "passport-pages",
-        title: "Israel passport",
         cardType: .passport,
-        frontImage: SimulatedScanCamera.drawPhotoPage(),
+        frontImage: passportPhotoPage,
         template: .passport(passportTemplate)
     )
 
     /// The same passport with its photo page stored standing, turned a quarter clockwise, as a
     /// build before pages were always laid flat could store it.
     static let passportWithStandingPhotoPageCard: WalletCardWithImagesWithTemplate = {
-        let photoPage = SimulatedScanCamera.drawPhotoPage()
+        let photoPage = passportPhotoPage
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let standing = UIGraphicsImageRenderer(size: CGSize(width: photoPage.size.height, height: photoPage.size.width), format: format).image { context in
@@ -519,7 +585,6 @@ extension SnapshotTests {
         }
         return TestSupport.walletCard(
             id: passportWithPagesCard.card.id.rawValue,
-            title: "Israel passport",
             cardType: .passport,
             frontImage: standing,
             template: .passport(passportTemplate)
@@ -529,9 +594,8 @@ extension SnapshotTests {
     /// The same passport stored with no extra pages.
     static let passportWithoutPagesCard = TestSupport.walletCard(
         id: "passport-no-pages",
-        title: "Israel passport",
         cardType: .passport,
-        frontImage: SimulatedScanCamera.drawPhotoPage(),
+        frontImage: passportPhotoPage,
         template: .passport(passportTemplate)
     )
 

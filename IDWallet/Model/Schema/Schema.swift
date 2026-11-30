@@ -14,7 +14,6 @@ struct WalletCardID: DatabaseIdentifier {
 @Table("walletCards")
 struct WalletCard: Identifiable, Hashable {
     let id: WalletCardID
-    var title: String
     var cardType: CardType
     var sortOrder: Int = -1
     var createdAt: Date = Date()

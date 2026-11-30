@@ -81,7 +81,7 @@ struct WalletCardTemplateDecodingTests {
 
     private func insertCard(_ id: WalletCardID, templateJSON: String) throws {
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: id, title: "Stored", cardType: .idCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: id, cardType: .idCard) }.execute(db)
             try #sql(#"""
                 INSERT INTO "walletCardTemplates" ("cardID", "template", "updatedAt")
                 VALUES (\#(bind: id.rawValue), \#(bind: templateJSON), '2026-11-19 12:00:00.000')
@@ -110,9 +110,9 @@ struct WalletCardTemplateDecodingTests {
             fullName: "ALEX MORGAN",
             sex: "F",
             nationality: .region(Locale.Region("US")),
-            dateOfBirth: Day(string: "08-08-1988"),
-            dateOfIssue: Day(string: "20-08-2020"),
-            dateOfExpiry: Day(string: "30-06-2030"),
+            dateOfBirth: CardDate(text: "08-08-1988"),
+            dateOfIssue: CardDate(text: "20-08-2020"),
+            dateOfExpiry: CardDate(text: "30-06-2030"),
             additionalCopyableFields: ["Insurance number": "123/456"],
             additionalNonCopyableFields: ["Place of birth": "Bratislava"],
             primaryColor: .init(universal: HEXColor(hex: 0x496ACB)),
@@ -120,6 +120,35 @@ struct WalletCardTemplateDecodingTests {
             textColor: .init(universal: HEXColor(hex: 0x27324B))
         )
         #expect(walletCard.template?.template == .identityCard(expected))
+    }
+
+    /// Builds before dates were text stored them parsed, day first. They show as stored.
+    @Test func datesStoredParsedReadAsTheirText() throws {
+        try insertCard("stored", templateJSON: StoredVersion1JSON.withCountries)
+        let template = try database.read { db in
+            try WalletCardTemplate.find(WalletCardID("stored")).fetchOne(db)
+        }
+        guard case .identityCard(let identity)? = template?.template.current else {
+            Issue.record("Not an identity card template")
+            return
+        }
+        #expect(identity.dateOfBirth?.text == "08-08-1988")
+        #expect(identity.dateOfIssue?.text == "20-08-2020")
+        #expect(identity.dateOfExpiry?.text == "30-06-2030")
+    }
+
+    @Test func aDateIsStoredAsItsText() throws {
+        var identity = WalletIdentityCardTemplate.newCard
+        identity.dateOfBirth = CardDate(text: "08 AUG 1988")
+        try database.write { db in
+            try WalletCard.insert { WalletCard(id: "typed", cardType: .idCard) }.execute(db)
+            try WalletCardTemplate.insert { WalletCardTemplate(cardID: "typed", template: .identityCard(identity)) }.execute(db)
+        }
+
+        let json = try #require(try storedJSON("typed"))
+        let stored = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        let fields = ((stored?["current"] as? [String: Any])?["identityCard"] as? [String: Any])?["_0"] as? [String: Any]
+        #expect(fields?["dateOfBirth"] as? [String: String] == ["string": "08 AUG 1988"])
     }
 
     @Test func version1WithoutCountriesReadsWithoutCountries() throws {
@@ -183,7 +212,7 @@ struct WalletCardTemplateDecodingTests {
         identity.issuingCountry = .unmapped("UNO")
         identity.nationality = .unmapped("XXA")
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "unmapped", title: "Stored", cardType: .idCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "unmapped", cardType: .idCard) }.execute(db)
             try WalletCardTemplate.insert { WalletCardTemplate(cardID: "unmapped", template: .identityCard(identity)) }.execute(db)
         }
 
@@ -214,9 +243,9 @@ struct UnreadableTemplateTests {
     init() throws {
         database = try UserDatabase.makeUnlockedDatabase()
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "readable", title: "Readable", cardType: .idCard) }.execute(db)
-            try WalletCard.insert { WalletCard(id: "unreadable", title: "Unreadable", cardType: .idCard) }.execute(db)
-            try WalletCard.insert { WalletCard(id: "photo-only", title: "Photo only", cardType: .other) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "readable", cardType: .idCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "unreadable", cardType: .idCard) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "photo-only", cardType: .other) }.execute(db)
             try WalletCardTemplate.insert { WalletCardTemplate(cardID: "readable", template: .identityCard(.newCard)) }.execute(db)
         }
     }

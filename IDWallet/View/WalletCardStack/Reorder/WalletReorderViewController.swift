@@ -140,8 +140,8 @@ final class WalletReorderViewController: UIViewController, UITableViewDelegate {
         cell.backgroundColor = AddCardPalette.surface
         cell.configure(
             thumbnailView: WalletCardThumbnailView(walletCard: card, fittingIn: ReorderableRowCell.thumbnailBoxSize),
-            title: card.card.title,
-            detail: card.card.cardType.reorderDetail,
+            title: card.title,
+            detail: card.card.cardType.name,
             menu: nil,
             leadingInset: 16,
             showsDivider: index > 0
@@ -161,25 +161,5 @@ final class WalletReorderViewController: UIViewController, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
         false
-    }
-}
-
-private extension CardType {
-    /// The kind of card, under its title.
-    var reorderDetail: String {
-        switch self {
-        case .creditCard, .debitCard:
-            AddCardType.payment.name
-        case .idCard:
-            AddCardType.identity.name
-        case .driversLicense:
-            AddCardType.drivingLicence.name
-        case .vehicleRegistration:
-            AddCardType.vehicleRegistration.name
-        case .passport:
-            AddCardType.passport.name
-        case .other:
-            AddCardType.other.name
-        }
     }
 }

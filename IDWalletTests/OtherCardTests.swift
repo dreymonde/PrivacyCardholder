@@ -72,7 +72,7 @@ private enum StoredVersion1JSON {
 struct OtherCardFieldsTests {
     private func walletCard(_ template: WalletOtherCardTemplate) -> WalletCardWithImagesWithTemplate {
         WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: "other", title: "Stored", cardType: .other),
+            card: WalletCard(id: "other", cardType: .other),
             frontImage: nil,
             backImage: nil,
             template: WalletCardTemplate(cardID: "other", template: .otherCard(template))
@@ -100,9 +100,9 @@ struct OtherCardFieldsTests {
     }
 
     @Test func itIsTitledByItsTitle() {
-        #expect(draft(insuranceTexts).title(for: .other) == "Health insurance")
-        #expect(draft([.number: "80 4210 5566"]).title(for: .other) == "Other card")
-        #expect(draft().title(for: .other) == "Other card")
+        #expect(TestSupport.title(of: draft(insuranceTexts), as: .other) == "Health insurance")
+        #expect(TestSupport.title(of: draft([.number: "80 4210 5566"]), as: .other) == "Other card")
+        #expect(TestSupport.title(of: draft(), as: .other) == "Other card")
     }
 
     @Test func itsFieldsBecomeItsTemplate() {
@@ -153,11 +153,11 @@ struct OtherCardFieldsTests {
     @Test func theListRowShowsItsNumber() {
         let withNumber = WalletCardListRowView()
         withNumber.configure(with: WalletCardStackItem(id: 0, walletCard: walletCard(storedInsurance)))
-        #expect(withNumber.descendants(of: UILabel.self).compactMap(\.text) == ["Stored", "80 4210 5566"])
+        #expect(withNumber.descendants(of: UILabel.self).compactMap(\.text) == ["Health insurance", "80 4210 5566"])
 
         let withoutNumber = WalletCardListRowView()
         withoutNumber.configure(with: WalletCardStackItem(id: 0, walletCard: walletCard(WalletOtherCardTemplate(title: "Health insurance"))))
-        #expect(withoutNumber.descendants(of: UILabel.self).compactMap(\.text) == ["Stored"])
+        #expect(withoutNumber.descendants(of: UILabel.self).compactMap(\.text) == ["Health insurance"])
     }
 
     @Test func itIsNeverDrawnSoItHasNoBackWithoutItsPhoto() {
@@ -198,8 +198,8 @@ struct OtherCardSavingTests {
     private func insertCard(_ id: WalletCardID, templateJSON: String?) throws {
         try database.write { db in
             try #sql(#"""
-                INSERT INTO "walletCards" ("id", "title", "cardType", "sortOrder", "createdAt", "updatedAt")
-                VALUES (\#(bind: id.rawValue), 'Stored', 'other', 0, '2026-11-26 12:00:00.000', '2026-11-26 12:00:00.000')
+                INSERT INTO "walletCards" ("id", "cardType", "sortOrder", "createdAt", "updatedAt")
+                VALUES (\#(bind: id.rawValue), 'other', 0, '2026-11-26 12:00:00.000', '2026-11-26 12:00:00.000')
                 """#).execute(db)
             if let templateJSON {
                 try #sql(#"""
@@ -220,7 +220,7 @@ struct OtherCardSavingTests {
         try draft(insuranceTexts).save(as: .other, frontImage: solidImage(.red), backImage: solidImage(.blue), otherCardShape: .cardShaped, in: database)
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Health insurance")
+        #expect(walletCard.title == "Health insurance")
         #expect(walletCard.card.cardType == .other)
         #expect(walletCard.template?.template == .otherCard(storedInsurance))
         #expect(walletCard.frontImage != nil)
@@ -246,7 +246,7 @@ struct OtherCardSavingTests {
         try draft().save(as: .other, frontImage: solidImage(.red), backImage: nil, in: database)
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Other card")
+        #expect(walletCard.title == "Other card")
         #expect(walletCard.template?.template == .otherCard(WalletOtherCardTemplate()))
     }
 
@@ -277,7 +277,7 @@ struct OtherCardSavingTests {
         try insertFrontPhoto(of: "old")
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Stored")
+        #expect(walletCard.title == "Other card")
         #expect(walletCard.template == nil)
         #expect(WalletCardDetailField.fields(for: walletCard).isEmpty)
 
@@ -300,7 +300,7 @@ struct OtherCardSavingTests {
         try edit.saveEdit(of: editableCard, frontImage: nil, backEdit: .unchanged, in: database)
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Library card")
+        #expect(walletCard.title == "Library card")
         #expect(walletCard.card.cardType == .other)
         #expect(walletCard.template?.template == .otherCard(WalletOtherCardTemplate(title: "Library card", number: "0042")))
         #expect(walletCard.frontImage?.version == editableCard.frontImage.version)
@@ -317,7 +317,7 @@ struct OtherCardSavingTests {
         try edit.saveEdit(of: editableCard, frontImage: nil, backEdit: .unchanged, in: database)
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Other card")
+        #expect(walletCard.title == "Other card")
         #expect(walletCard.template?.template == .otherCard(WalletOtherCardTemplate(number: "0042")))
     }
 
@@ -356,7 +356,7 @@ struct OtherCardSavingTests {
             shape: .anyShape,
             additionalCopyableFields: ["Member since": "2019"]
         )))
-        #expect(walletCard.card.title == "Dôvera")
+        #expect(walletCard.title == "Dôvera")
         #expect(walletCard.card.cardType == .other)
         #expect(walletCard.backImage != nil)
     }
@@ -370,7 +370,7 @@ struct OtherCardSavingTests {
         try edit.saveEdit(of: editableCard, frontImage: nil, backEdit: .remove, in: database)
 
         let walletCard = try storedCard()
-        #expect(walletCard.card.title == "Other card")
+        #expect(walletCard.title == "Other card")
         #expect(walletCard.template?.template == .otherCard(WalletOtherCardTemplate(number: "80 4210 5566")))
         #expect(walletCard.backImage == nil)
     }
@@ -612,7 +612,7 @@ struct OtherCardShapeTests {
     func editCardsReplaceScansWithTheStoredShape(shape: WalletOtherCardShape) throws {
         let cardID = WalletCardID(rawValue: "stored")
         let walletCard = WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: cardID, title: "Stored", cardType: .other),
+            card: WalletCard(id: cardID, cardType: .other),
             frontImage: WalletCardFrontImage(cardID: cardID, full: .jpeg(solidImage(.red))),
             backImage: nil,
             template: WalletCardTemplate(cardID: cardID, template: .otherCard(WalletOtherCardTemplate(shape: shape)))
@@ -656,7 +656,7 @@ struct OtherCardBackOrientationTests {
     private static func anyShapeCard(frontSize: CGSize, backSize: CGSize) -> WalletCardWithImagesWithTemplate {
         let cardID = WalletCardID(rawValue: "certificate")
         return WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: cardID, title: "Certificate", cardType: .other),
+            card: WalletCard(id: cardID, cardType: .other),
             frontImage: WalletCardFrontImage(cardID: cardID, full: .jpeg(TestSupport.plainPhoto(frontSize)), size: frontSize),
             backImage: WalletCardBackImage(cardID: cardID, full: .jpeg(TestSupport.plainPhoto(backSize)), size: backSize),
             template: WalletCardTemplate(cardID: cardID, template: .otherCard(WalletOtherCardTemplate(shape: .anyShape)))

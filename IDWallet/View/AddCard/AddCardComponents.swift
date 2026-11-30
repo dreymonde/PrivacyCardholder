@@ -18,17 +18,17 @@ enum AddCardType: CaseIterable {
     var name: String {
         switch self {
         case .payment:
-            "Payment card"
+            String(localized: "Payment card")
         case .identity:
-            "Identity card"
+            String(localized: "Identity card")
         case .passport:
-            "Passport"
+            String(localized: "Passport")
         case .drivingLicence:
-            "Driving licence"
+            String(localized: "Driving licence")
         case .vehicleRegistration:
-            "Vehicle registration"
+            String(localized: "Vehicle registration")
         case .other:
-            "Other card"
+            String(localized: "Other card")
         }
     }
 

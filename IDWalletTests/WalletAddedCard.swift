@@ -11,7 +11,7 @@ import UIKit
 
 /// More cards than a screen holds in any view.
 private let manyPaymentCards = (10..<30).map { index in
-    TestSupport.walletCard(id: "payment-\(index)", title: "Card \(index)", frontImage: TestSupport.blankCardFront)
+    TestSupport.walletCard(id: "payment-\(index)", frontImage: TestSupport.blankCardFront)
 }
 
 extension HostedTests {

@@ -39,7 +39,7 @@ extension HostedTests {
         func trayExportOnTheStack() async throws {
             let stackViewController = try await TestSupport.unlockedStack(cardCount: TestSupport.walletCards.count)
             try await TestSupport.shown(stackViewController) { stackViewController, _ in
-                let stackView = try TestSupport.open(TestSupport.northwindCard, in: stackViewController)
+                let stackView = try TestSupport.open(TestSupport.feanorCard, in: stackViewController)
                 try Self.exportButton(in: stackView).sendActions(for: .touchUpInside)
                 try await TestSupport.waitUntil(
                     { stackViewController.presentedViewController is CardExportNavigationController },
@@ -51,7 +51,7 @@ extension HostedTests {
 
         @Test("The tray's Export on a card's page opens the export screen over the page")
         func trayExportOnTheCardPage() async throws {
-            let navigationController = try await TestSupport.cardPage(TestSupport.northwindCard)
+            let navigationController = try await TestSupport.cardPage(TestSupport.feanorCard)
             try await TestSupport.shown(navigationController) { navigationController, _ in
                 let page = try #require(navigationController.topViewController as? WalletCardPageViewController)
                 try await TestSupport.waitUntil({ page.viewIfLoaded?.window != nil }, "The card page is not on screen")
@@ -68,7 +68,7 @@ extension HostedTests {
         /// The export screen over an empty screen, with no exports on disk yet.
         private static func presentExport(over hostController: UIViewController) async throws -> CardExportNavigationController {
             CardExportFiles.removeAll()
-            let exportController = try #require(CardExportNavigationController(walletCard: TestSupport.northwindCard))
+            let exportController = try #require(CardExportNavigationController(walletCard: TestSupport.feanorCard))
             hostController.present(exportController, animated: false)
             try await TestSupport.waitUntil(
                 { exportController.viewIfLoaded?.window != nil && !exportController.isBeingPresented },

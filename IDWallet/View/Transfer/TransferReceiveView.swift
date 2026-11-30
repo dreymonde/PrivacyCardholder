@@ -155,6 +155,12 @@ struct TransferReceiveView: View {
                 }
                 .frame(minHeight: 52)
                 .accessibilityElement(children: .combine)
+                // Since iOS 17, AirDrop hands a file of an app's own type to Files, not to the app.
+                Text("If the file opens in Files, tap Share, then Cardholder.")
+                    .font(.footnote)
+                    .foregroundStyle(Color(AppPalette.secondaryText))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
             }
         }
     }

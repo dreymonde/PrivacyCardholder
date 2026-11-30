@@ -81,17 +81,17 @@ struct PassportPhotoPageView: View {
                 GridRow {
                     PassportLabeledValue(label: "Nationality", value: template.nationality?.documentCode ?? "", scale: scale, color: inkColor)
                     PassportLabeledValue(label: "Sex", value: (template.sex ?? "").uppercased(), scale: scale, color: inkColor)
-                    PassportLabeledValue(label: "Date of birth", value: template.dateOfBirth?.formatted() ?? "", scale: scale, color: inkColor)
+                    PassportLabeledValue(label: "Date of birth", value: template.dateOfBirth?.text ?? "", scale: scale, color: inkColor)
                 }
                 GridRow {
                     PassportLabeledValue(label: "Place of birth", value: (template.placeOfBirth ?? "").uppercased(), scale: scale, color: inkColor)
                         .gridCellColumns(2)
-                    PassportLabeledValue(label: "Date of issue", value: template.dateOfIssue?.formatted() ?? "", scale: scale, color: inkColor)
+                    PassportLabeledValue(label: "Date of issue", value: template.dateOfIssue?.text ?? "", scale: scale, color: inkColor)
                 }
                 GridRow {
                     PassportLabeledValue(label: "Authority", value: (template.authority ?? "").uppercased(), scale: scale, color: inkColor)
                         .gridCellColumns(2)
-                    PassportLabeledValue(label: "Date of expiry", value: template.dateOfExpiry?.formatted() ?? "", scale: scale, color: inkColor)
+                    PassportLabeledValue(label: "Date of expiry", value: template.dateOfExpiry?.text ?? "", scale: scale, color: inkColor)
                 }
             }
         }
@@ -126,12 +126,6 @@ struct PassportPrintedLines {
                 .map { $0.isASCII && ($0.isLetter || $0.isNumber) ? $0 : "<" }
             return String(String(characters).prefix(length)).padding(toLength: length, withPad: "<", startingAt: 0)
         }
-        func date(_ day: Day?) -> String {
-            guard let day, let match = day.string.wholeMatch(of: #/(\d{2})-(\d{2})-\d{2}(\d{2})/#) else {
-                return "<<<<<<"
-            }
-            return "\(match.3)\(match.2)\(match.1)"
-        }
         func withCheckDigit(_ value: String) -> String {
             value + String(PassportMachineReadableZone.checkDigit(of: value))
         }
@@ -141,13 +135,13 @@ struct PassportPrintedLines {
         let firstLine = "P<" + field(template.issuingCountry?.documentCode, length: 3) + field(name, length: 39)
 
         let number = withCheckDigit(field(template.passportNumber, length: 9))
-        let birth = withCheckDigit(date(template.dateOfBirth))
+        let birth = withCheckDigit(PassportMachineReadableZone.drawnDate)
         let sex = switch template.sex?.uppercased() {
         case "M": "M"
         case "F": "F"
         default: "<"
         }
-        let expiry = withCheckDigit(date(template.dateOfExpiry))
+        let expiry = withCheckDigit(PassportMachineReadableZone.drawnDate)
         let personalNumber = withCheckDigit(field(template.personalNumber, length: 14))
         let composite = PassportMachineReadableZone.checkDigit(of: number + birth + expiry + personalNumber)
         let secondLine = number + field(template.nationality?.documentCode, length: 3) + birth + sex + expiry + personalNumber + String(composite)

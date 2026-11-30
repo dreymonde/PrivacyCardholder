@@ -21,6 +21,9 @@ enum CardTextRecognizer {
         return texts(readBy: request, side: side)
     }
 
+    /// The most readings Vision gives of one piece of text.
+    static let maximumReadings = 10
+
     /// A request for every line of text, read accurately and as written.
     static func makeRequest() -> VNRecognizeTextRequest {
         let request = VNRecognizeTextRequest()
@@ -34,7 +37,8 @@ enum CardTextRecognizer {
     /// the top left.
     static func texts(readBy request: VNRecognizeTextRequest, side: ScanSide) -> [RecognizedCardText] {
         (request.results ?? []).compactMap { observation in
-            guard let candidate = observation.topCandidates(1).first else {
+            let candidates = observation.topCandidates(maximumReadings)
+            guard let candidate = candidates.first else {
                 return nil
             }
             let box = observation.boundingBox
@@ -42,7 +46,8 @@ enum CardTextRecognizer {
                 id: UUID(),
                 side: side,
                 text: candidate.string,
-                boundingBox: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+                boundingBox: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height),
+                alternatives: candidates.dropFirst().map(\.string)
             )
         }
     }

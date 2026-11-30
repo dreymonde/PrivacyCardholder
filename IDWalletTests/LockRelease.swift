@@ -444,7 +444,7 @@ extension HostedTests {
             case .deleteConfirmationFromStack:
                 let stackView = try #require(stackViewController.view as? WalletCardStackUIView)
                 let item = try #require(stackView.items.first)
-                stackViewController.confirmDelete(item.walletCard.card, animated: false)
+                stackViewController.confirmDelete(item.walletCard, animated: false)
                 return try await presentedChain(over: stackViewController)
             case .cardPage:
                 let page = try await pushCardPage(over: stackViewController)
@@ -455,7 +455,7 @@ extension HostedTests {
                 return [page, page.view] + (try await presentedChain(over: page))
             case .deleteConfirmationFromCardPage:
                 let page = try await pushCardPage(over: stackViewController)
-                stackViewController.confirmDelete(page.item.walletCard.card, animated: false)
+                stackViewController.confirmDelete(page.item.walletCard, animated: false)
                 return [page, page.view] + (try await presentedChain(over: page))
             case .exportWithShareSheet:
                 let stackView = try #require(stackViewController.view as? WalletCardStackUIView)

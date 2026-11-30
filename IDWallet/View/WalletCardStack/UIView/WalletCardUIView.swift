@@ -68,7 +68,7 @@ final class WalletCardUIView: UIControl {
     func configure(with item: WalletCardStackItem) {
         self.item = item
         representedTitle = nil
-        accessibilityLabel = item.walletCard.card.title
+        accessibilityLabel = item.walletCard.title
         headerButtons.forEach { $0.isHidden = true }
         
         frontContentView.replaceContent(

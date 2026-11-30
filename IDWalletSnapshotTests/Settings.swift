@@ -130,6 +130,15 @@ extension SnapshotTests {
             }
         }
 
+        @Test("Privacy Policy, whole")
+        func privacyPolicy() async throws {
+            try await recordWindowSnapshot(precision: Self.pagePrecision) {
+                try await Self.settings(opening: .privacyPolicy)
+            } interact: { navigationController in
+                try Self.show(part: 1, of: 1, in: navigationController)
+            }
+        }
+
         @Test("Licenses, whole")
         func licenses() async throws {
             try await recordWindowSnapshot(precision: Self.pagePrecision) {

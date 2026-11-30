@@ -3,11 +3,13 @@
 //  IDWalletTests
 //
 
+import Dependencies
+import DependenciesTestSupport
 import Testing
 import UIKit
 @testable import IDWallet
 
-@Suite("Picking a passport's photo page by its lines")
+@Suite("Picking a passport's photo page by its lines", .dependencies { $0.locale = Locale(identifier: "en_US") })
 struct PassportPhotoPagePickTests {
     /// An upright open booklet 500 wide: the facing page above the spine, the photo page below it.
     static let booklet = CGRect(x: 100, y: 100, width: 500, height: 704)

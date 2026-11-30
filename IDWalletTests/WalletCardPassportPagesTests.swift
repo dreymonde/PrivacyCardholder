@@ -61,7 +61,7 @@ struct WalletCardPassportPagesTests {
         @Dependency(\.defaultDatabase) var database
         let cardID = Self.cardID
         let walletCard = WalletCardWithImagesWithTemplate(
-            card: WalletCard(id: cardID, title: "Passport", cardType: .passport),
+            card: WalletCard(id: cardID, cardType: .passport),
             frontImage: WalletCardFrontImage(
                 cardID: cardID,
                 full: ImageBlobAsset(imageData: try HostedTests.CardExportTests.jpeg(width: 1250, height: 880, color: .systemBlue))

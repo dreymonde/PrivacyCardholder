@@ -20,7 +20,7 @@ struct WalletVehicleRegistrationTemplateV1: VersionedCodable, Hashable {
     var owner: String?
     var issuingCountry: DocumentCountry?
 
-    var dateOfRegistration: Day?
+    var dateOfRegistration: CardDate?
     var documentNumber: String?
 
     var additionalCopyableFields: [String: String] = [:]

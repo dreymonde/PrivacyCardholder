@@ -65,8 +65,8 @@ struct IdentityCardView: View {
                                     }
                                     Spacer()
                                     VStack(alignment: .leading, spacing: 7 * scale) {
-                                        IdentityLabeledValue(label: "Date of birth", value: (template.dateOfBirth?.formatted() ?? ""), scale: scale, color: inkColor)
-                                        IdentityLabeledValue(label: "Date of expiry", value: (template.dateOfExpiry?.formatted() ?? ""), scale: scale, color: inkColor)
+                                        IdentityLabeledValue(label: "Date of birth", value: (template.dateOfBirth?.text ?? ""), scale: scale, color: inkColor)
+                                        IdentityLabeledValue(label: "Date of expiry", value: (template.dateOfExpiry?.text ?? ""), scale: scale, color: inkColor)
                                     }
                                 }
                             }
@@ -100,7 +100,7 @@ struct IdentityCardBackView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top, spacing: 18 * scale) {
-                        IdentityLabeledValue(label: "Date of issue", value: (template.dateOfIssue?.formatted() ?? ""), scale: scale, color: inkColor)
+                        IdentityLabeledValue(label: "Date of issue", value: (template.dateOfIssue?.text ?? ""), scale: scale, color: inkColor)
                         IdentityLabeledValue(label: "Issuing country", value: (template.issuingCountry?.documentCode ?? ""), scale: scale, color: inkColor)
                         IdentityLabeledValue(label: "Document type", value: (template.documentType ?? "").uppercased(), scale: scale, color: inkColor)
 
@@ -147,15 +147,13 @@ struct IdentityCardBackView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\((template.documentType ?? "")) \((template.documentNumber ?? "")) back, issued \((template.dateOfIssue?.formatted() ?? ""))")
+        .accessibilityLabel("\((template.documentType ?? "")) \((template.documentNumber ?? "")) back, issued \((template.dateOfIssue?.text ?? ""))")
         .background(.white)
     }
 
     private var machineReadableLines: [String] {
         let country = (template.issuingCountry?.documentCode ?? "").padding(toLength: 3, withPad: "<", startingAt: 0)
         let number = mrz((template.documentNumber ?? ""), length: 14)
-        let birth = mrzDate(template.dateOfBirth)
-        let expiry = mrzDate(template.dateOfExpiry)
         let nationality = (template.nationality?.documentCode ?? "").padding(toLength: 3, withPad: "<", startingAt: 0)
         let sex = (template.sex ?? "").uppercased().prefix(1)
         let name = mrz(
@@ -165,7 +163,7 @@ struct IdentityCardBackView: View {
 
         let lines = [
             "ID\(country)\(number)",
-            "\(birth)\(sex)\(expiry)\(nationality)<<<<<<<",
+            "\(PassportMachineReadableZone.drawnDate)\(sex)\(PassportMachineReadableZone.drawnDate)\(nationality)<<<<<<<",
             name
         ]
 
@@ -181,24 +179,6 @@ struct IdentityCardBackView: View {
             .map { $0.isLetter || $0.isNumber ? String($0) : "<" }
             .joined()
             .padding(toLength: length, withPad: "<", startingAt: 0)
-    }
-
-    private func mrzDate(_ day: Day?) -> String {
-        guard let day else {
-            return "<<<<<<"
-        }
-        let digits = day.string.filter(\.isNumber)
-        guard digits.count == 8 else {
-            return mrz(day.string, length: 6)
-        }
-
-        let dayEnd = digits.index(digits.startIndex, offsetBy: 2)
-        let monthEnd = digits.index(dayEnd, offsetBy: 2)
-        let dayValue = digits[..<dayEnd]
-        let monthValue = digits[dayEnd..<monthEnd]
-        let yearValue = digits[monthEnd...].suffix(2)
-
-        return "\(yearValue)\(monthValue)\(dayValue)"
     }
 }
 
@@ -355,9 +335,9 @@ private let _previewIdentityTemplate = WalletIdentityCardTemplate(
     fullName: "ALEX MORGAN",
     sex: "F",
     nationality: .region(Locale.Region("US")),
-    dateOfBirth: Day(string: "08-08-1988"),
-    dateOfIssue: Day(string: "20-08-2020"),
-    dateOfExpiry: Day(string: "30-06-2025"),
+    dateOfBirth: CardDate(text: "08/08/1988"),
+    dateOfIssue: CardDate(text: "08/20/2020"),
+    dateOfExpiry: CardDate(text: "06/30/2025"),
     additionalCopyableFields: ["Hidden": "Value"],
     additionalNonCopyableFields: ["Hidden": "Value"],
     primaryColor: .init(universal: .init(hex: 0x496ACB)),

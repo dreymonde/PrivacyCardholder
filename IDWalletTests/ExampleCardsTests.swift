@@ -19,7 +19,7 @@ struct ExampleCardsTests {
         let (cardCount, templateCount) = try database.read { db in
             (try WalletCard.fetchCount(db), try WalletCardTemplate.fetchCount(db))
         }
-        #expect(cardCount == 24)
-        #expect(templateCount == 24)
+        #expect(cardCount == 18)
+        #expect(templateCount == 18)
     }
 }

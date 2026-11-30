@@ -39,11 +39,10 @@ extension SnapshotTests {
 
         @Test("Defaults: Front and Back, PDF, Combined, A4")
         func defaults() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) }
         }
 
-        /// The identity card's photo is cut out square, so its rounded corners show; the Northwind
-        /// card's photo has its own.
+        /// The identity card's photo is cut out square, so its rounded corners show.
         @Test("A portrait photo on a page, with rounded corners turned on in Settings")
         func portraitRoundedCorners() async throws {
             try await recordSnapshot(precision: Self.closeButtonShadowPrecision) {
@@ -53,28 +52,33 @@ extension SnapshotTests {
 
         @Test("Defaults, 375 points wide")
         func defaults375() async throws {
-            try await recordSnapshot(on: .iPhoneSE, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) }
+            try await recordSnapshot(on: .iPhoneSE, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) }
         }
 
         @Test("Defaults, 320 points wide")
         func defaults320() async throws {
-            try await recordSnapshot(on: .iPhoneSEDisplayZoom, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) }
+            try await recordSnapshot(on: .iPhoneSEDisplayZoom, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) }
+        }
+
+        @Test("A driving licence's defaults: Front and Back, PDF, Combined, A4")
+        func exportDrivingLicence() async throws {
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(SnapshotTests.drivingLicenceCard) }
         }
 
         @Test("PDF on US Letter, where the region uses it", .dependencies { $0.locale = Locale(identifier: "en_US") })
         func pdfLetter() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) }
         }
 
         @Test("PDF, one page per side")
         func pdfSeparate() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) { $0.layout = .separate } }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) { $0.layout = .separate } }
         }
 
         @Test("PDF, one page per side, at the photos' original size")
         func pdfOriginalSize() async throws {
             try await recordSnapshot(precision: Self.closeButtonShadowPrecision) {
-                try Self.export(TestSupport.northwindCard) {
+                try Self.export(TestSupport.feanorCard) {
                     $0.layout = .separate
                     $0.pageSize = .originalSize
                 }
@@ -84,7 +88,7 @@ extension SnapshotTests {
         @Test("JPEG, one image per side")
         func jpegSeparate() async throws {
             try await recordSnapshot(precision: Self.closeButtonShadowPrecision) {
-                try Self.export(TestSupport.northwindCard) {
+                try Self.export(TestSupport.feanorCard) {
                     $0.format = .jpeg
                     $0.layout = .separate
                 }
@@ -93,19 +97,19 @@ extension SnapshotTests {
 
         @Test("JPEG, both sides on one image")
         func jpegCombined() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) { $0.format = .jpeg } }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) { $0.format = .jpeg } }
         }
 
         /// One side hides Layout.
         @Test("The front alone, PDF")
         func frontOnly() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) { $0.sides = .front } }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) { $0.sides = .front } }
         }
 
         @Test("The back alone, JPEG")
         func backOnly() async throws {
             try await recordSnapshot(precision: Self.closeButtonShadowPrecision) {
-                try Self.export(TestSupport.northwindCard) {
+                try Self.export(TestSupport.feanorCard) {
                     $0.sides = .back
                     $0.format = .jpeg
                 }
@@ -115,7 +119,7 @@ extension SnapshotTests {
         /// No Sides or Layout: there is one side.
         @Test("A card with no back")
         func noBack() async throws {
-            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(SnapshotTests.northwindCardWithoutBack) }
+            try await recordSnapshot(precision: Self.closeButtonShadowPrecision) { try Self.export(SnapshotTests.feanorCardWithoutBack) }
         }
 
         @Test("A portrait photo on a page")
@@ -128,7 +132,7 @@ extension SnapshotTests {
         @Test("Share while it writes the files")
         func preparingShare() async throws {
             try await recordWindowSnapshot(precision: Self.closeButtonShadowPrecision) {
-                try Self.export(TestSupport.northwindCard)
+                try Self.export(TestSupport.feanorCard)
             } interact: { exportController in
                 exportController.exportViewController.setPreparingShare(true)
                 exportController.view.layoutIfNeeded()
@@ -140,7 +144,7 @@ extension SnapshotTests {
         /// content scrolls, shown at the top.
         @Test("Defaults at the third accessibility text size")
         func largeText() async throws {
-            try await recordSnapshot(on: .iPhone17ProLargeText, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.northwindCard) }
+            try await recordSnapshot(on: .iPhone17ProLargeText, precision: Self.closeButtonShadowPrecision) { try Self.export(TestSupport.feanorCard) }
         }
     }
 }

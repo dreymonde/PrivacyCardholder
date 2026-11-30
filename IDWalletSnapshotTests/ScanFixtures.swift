@@ -34,8 +34,18 @@ extension SnapshotTests {
                 ?? bundle.url(forResource: name, withExtension: pathExtension, subdirectory: "Fixtures"))
         }
 
-        private static func image(_ name: String) throws -> UIImage {
+        static func image(_ name: String) throws -> UIImage {
             try #require(UIImage(contentsOfFile: url(name, extension: "png").path))
+        }
+
+        /// A PNG fixture as a photo, or an empty image and a recorded issue when it is missing.
+        static func photo(_ name: String) -> UIImage {
+            do {
+                return try image(name)
+            } catch {
+                Issue.record(error)
+                return UIImage()
+            }
         }
 
         private static func quad(_ coordinates: [[Double]]) throws -> Quadrilateral {

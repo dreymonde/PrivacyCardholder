@@ -20,10 +20,10 @@ struct InitialMigrationTests {
         }
     }
 
-    private static func seedEveryTable(_ database: any DatabaseWriter) throws {
+    static func seedEveryTable(_ database: any DatabaseWriter) throws {
         try database.write { db in
             try db.seed {
-                WalletCard(id: "photo", title: "Photo card", cardType: .creditCard, sortOrder: 0)
+                WalletCard(id: "photo", cardType: .creditCard, sortOrder: 0)
                 WalletCardFrontImage(cardID: "photo", full: .jpeg(image(.systemBlue)), size: CGSize(width: 86, height: 54), version: 2)
                 WalletCardBackImage(cardID: "photo", full: .jpeg(image(.systemOrange)), size: CGSize(width: 86, height: 54), version: 1)
                 WalletCardTemplate(cardID: "photo", template: .creditCard(WalletCreditCardTemplate(
@@ -35,12 +35,11 @@ struct InitialMigrationTests {
                 )))
                 WalletCard(
                     id: "archived",
-                    title: "Archived",
                     cardType: .idCard,
                     sortOrder: 1,
                     archivedAt: Date(timeIntervalSince1970: 1_790_000_000)
                 )
-                WalletCard(id: "passport", title: "Passport", cardType: .passport, sortOrder: 2)
+                WalletCard(id: "passport", cardType: .passport, sortOrder: 2)
                 WalletCardExtraPage(
                     id: "visa",
                     cardID: "passport",
@@ -67,15 +66,19 @@ struct InitialMigrationTests {
     }
 
     /// Every row of every table, each as its columns' SQL literals, so blobs compare byte for byte.
-    private static func storedRows(_ db: Database) throws -> [String: [String]] {
+    static func storedRows(_ db: Database) throws -> [String: [String]] {
+        try storedRows(db, schemaName: "main")
+    }
+
+    static func storedRows(_ db: Database, schemaName: String) throws -> [String: [String]] {
         var rows: [String: [String]] = [:]
-        for table in try DatabaseSchemaDescription(db).tables where table.name != "grdb_migrations" {
+        for table in try DatabaseSchemaDescription(db, schemaName: schemaName).tables where table.name != "grdb_migrations" {
             let quotedColumns = table.columns
                 .map { "quote(\"\($0.name)\")" }
                 .joined(separator: ", ")
             rows[table.name] = try #sql(
                 """
-                SELECT json_array(\(raw: quotedColumns)) FROM \(quote: table.name) ORDER BY rowid
+                SELECT json_array(\(raw: quotedColumns)) FROM \(quote: schemaName).\(quote: table.name) ORDER BY rowid
                 """,
                 as: String.self
             )
@@ -84,12 +87,22 @@ struct InitialMigrationTests {
         return rows
     }
 
-    private static func appliedIdentifiers(_ database: any DatabaseWriter) throws -> Set<String> {
+    static func appliedIdentifiers(_ database: any DatabaseWriter) throws -> Set<String> {
         try database.read { db in try DatabaseMigrator().appliedIdentifiers(db) }
     }
 
-    @Test func registersOnlyTheInitialMigration() throws {
-        #expect(try UserDatabase.migrator().migrations == [UserDatabase.initialMigrationIdentifier])
+    /// A fresh install's schema as the initial migration makes it, before the migrations after it.
+    static func freshSchemaAtTheInitialMigration() throws -> DatabaseSchemaDescription {
+        let database = try DatabaseQueue()
+        try UserDatabase.migrator().migrate(database, upTo: UserDatabase.initialMigrationIdentifier)
+        return try database.read { db in try DatabaseSchemaDescription(db) }
+    }
+
+    @Test func registersTheInitialMigrationFirst() throws {
+        #expect(try UserDatabase.migrator().migrations == [
+            UserDatabase.initialMigrationIdentifier,
+            UserDatabase.dropTitleMigrationIdentifier,
+        ])
     }
 
     @Test func theMergedIdentifiersAreTheOnesBuild13Applied() throws {
@@ -106,17 +119,16 @@ struct InitialMigrationTests {
         let schemaBefore = try database.read { db in try DatabaseSchemaDescription(db) }
         #expect(rowsBefore.values.allSatisfy { !$0.isEmpty })
 
-        try UserDatabase.migrator().migrate(database)
+        try UserDatabase.migrator().migrate(database, upTo: UserDatabase.initialMigrationIdentifier)
 
         #expect(try database.read(Self.storedRows) == rowsBefore)
         #expect(try database.read { db in try DatabaseSchemaDescription(db) } == schemaBefore)
         #expect(try Self.appliedIdentifiers(database) == [UserDatabase.initialMigrationIdentifier])
-        let freshSchema = try UserDatabase.makeUnlockedDatabase().read { db in try DatabaseSchemaDescription(db) }
-        #expect(try database.read { db in try DatabaseSchemaDescription(db) } == freshSchema)
+        #expect(try database.read { db in try DatabaseSchemaDescription(db) } == (try Self.freshSchemaAtTheInitialMigration()))
     }
 
-    @Test func aFreshInstallHasTheSchemaBuild13Left() throws {
-        let freshSchema = try UserDatabase.makeUnlockedDatabase().read { db in try DatabaseSchemaDescription(db) }
+    @Test func aFreshInstallHasTheSchemaBuild13LeftAtTheInitialMigration() throws {
+        let freshSchema = try Self.freshSchemaAtTheInitialMigration()
         let build13Schema = try PreProductionMigrations.makeDatabase().read { db in try DatabaseSchemaDescription(db) }
         #expect(freshSchema == build13Schema)
         #expect(freshSchema.tables.map(\.name).sorted() == [
@@ -164,7 +176,7 @@ struct InitialMigrationTests {
     @Test func triggersWorkAfterTheMigration() throws {
         let database = try PreProductionMigrations.makeDatabase()
         try database.write { db in
-            try WalletCard.insert { WalletCard(id: "stored", title: "Stored", cardType: .passport) }.execute(db)
+            try WalletCard.insert { WalletCard(id: "stored", cardType: .passport) }.execute(db)
         }
         try UserDatabase.migrator().migrate(database)
         try database.write { db in try MasterDatabase.setupTriggers(db) }

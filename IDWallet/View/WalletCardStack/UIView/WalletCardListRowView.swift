@@ -44,10 +44,10 @@ final class WalletCardListRowView: UICollectionReusableView {
 
     func configure(with item: WalletCardStackItem) {
         self.item = item
-        titleLabel.text = item.walletCard.card.title
+        titleLabel.text = item.walletCard.title
         let detail = Self.detail(for: item.walletCard)
         detailLabel.text = detail?.text
-        accessibilityLabel = [item.walletCard.card.title, detail?.spokenText]
+        accessibilityLabel = [item.walletCard.title, detail?.spokenText]
             .compactMap { $0 }
             .joined(separator: ", ")
         setNeedsLayout()
