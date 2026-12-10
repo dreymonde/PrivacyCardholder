@@ -32,4 +32,4 @@ This policy covers the code in this repository: how the app encrypts, locks, sto
 
 ## Supported versions
 
-The latest TestFlight build. Once the app is on the App Store, its latest version too.
+The latest App Store version and the latest TestFlight build.

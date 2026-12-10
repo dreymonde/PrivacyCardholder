@@ -13,7 +13,7 @@ Privacy Cardholder keeps ID documents, passports and payment cards on your iPhon
 
 Website: [privacycardholder.org](https://privacycardholder.org)
 
-The app is in testing on TestFlight. It is not on the App Store yet.
+Privacy Cardholder is on the [App Store](https://apps.apple.com/app/id6832615092).
 
 <p align="center">
   <img src="Docs/Screenshots/wallet.png" width="180" alt="The wallet">
@@ -32,7 +32,7 @@ The app is in testing on TestFlight. It is not on the App Store yet.
 
 - Every TestFlight and App Store build of Privacy Cardholder is made from this repository, and only from this repository. Each build has a tag, `build-<number>`, that marks the exact source it was built from. Builds older than this repository have no tag.
 - This repository always holds all the code that every published build is made from. That commitment is absolute.
-- `development` holds the latest code. Once the app is on the App Store, `main` points at its latest version.
+- `development` holds the latest code. `main` points at the App Store's latest version.
 - This repository's history is never rewritten: no force-pushes and no deleted tags.
 - A step-by-step guide to reproducing a build from its tag is being worked on. Reproducing an iOS build is complicated and time-consuming, so the process isn't formalized yet.
 
