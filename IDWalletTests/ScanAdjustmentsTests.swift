@@ -53,7 +53,7 @@ struct ScanAdjustmentsTests {
         return try middlePixel(of: #require(ScanImageProcessing.adjusted(image, with: adjustments)))
     }
 
-    @Test("A new scan gets the document enhancement at 80 and nothing else")
+    @Test("Enhance turns the document enhancement on at 80, and nothing else")
     func automatic() {
         #expect(ScanAdjustments.automatic == ScanAdjustments(enhance: 80))
     }

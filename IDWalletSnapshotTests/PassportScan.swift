@@ -110,10 +110,10 @@ extension SnapshotTests {
             return UIGraphicsImageRenderer(size: size, format: format).image { _ in draw(size) }
         }
 
-        static func scan(_ image: UIImage) -> ScannedCardSide {
+        static func scan(_ image: UIImage, source: ScanPhotoSource = .camera) -> ScannedCardSide {
             ScannedCardSide(
                 document: ScannedDocument(image: image, originalImage: image, quad: photoPageRectangle.quad, usesCardProportions: true),
-                source: .camera
+                source: source
             )
         }
 
@@ -123,24 +123,16 @@ extension SnapshotTests {
             ScannedExtraPage(id: "visa-2", kind: .visa, scan: scan(visaPage)),
         ]
 
-        /// The review over the photo page's camera, with the photos shown as they are rather than
-        /// enhanced here.
-        static func review(extraPages: [ScannedExtraPage]) throws -> CardScanFlowController {
+        /// The review over the photo page's camera, before any edit.
+        static func review(extraPages: [ScannedExtraPage], photoPageSource: ScanPhotoSource = .camera) throws -> CardScanFlowController {
             let flowController = CardScanFlowController(cardType: .passport, start: .camera, cameraPreview: try SnapshotTests.scanFixtures.get().desk)
-            let front = scan(photoPage)
-            var enhancedImages: [ScanTarget: UIImage] = [.side(.front): photoPage]
-            for page in extraPages {
-                enhancedImages[.extraPage(page.id)] = page.scan.document.image
-            }
             let reviewViewController = ScanReviewViewController(
                 cardTypeName: AddCardType.passport.name,
-                front: front,
+                front: scan(photoPage, source: photoPageSource),
                 back: nil,
                 isPassport: true,
                 extraPages: extraPages,
-                isEnhanced: true,
-                offersAddingBack: false,
-                enhancedImages: enhancedImages
+                offersAddingBack: false
             )
             flowController.pushViewController(reviewViewController, animated: false)
             return flowController
@@ -154,6 +146,16 @@ extension SnapshotTests {
         @Test("Reviewing the photo page and three more pages")
         func reviewWithPages() async throws {
             try await recordSnapshot { try Self.review(extraPages: Self.extraPages) }
+        }
+
+        @Test("Reviewing a photo page from Files on an iPhone SE")
+        func reviewPhotoPageFromFilesSE() async throws {
+            try await recordSnapshot(on: .iPhoneSE) { try Self.review(extraPages: Self.extraPages, photoPageSource: .files) }
+        }
+
+        @Test("Reviewing a photo page from Files on a screen 320 points wide")
+        func reviewPhotoPageFromFiles320() async throws {
+            try await recordSnapshot(on: .iPhoneSEDisplayZoom) { try Self.review(extraPages: Self.extraPages, photoPageSource: .files) }
         }
 
         @Test("Reviewing one visa page alone, added from Edit card")
@@ -174,10 +176,8 @@ extension SnapshotTests {
                 back: nil,
                 isPassport: true,
                 singlePage: ScanReviewViewController.SinglePage(id: "new-visa", title: "Visa 2"),
-                isEnhanced: true,
                 offersAddingBack: false,
-                continueTitle: continueTitle,
-                enhancedImages: [.side(.front): Self.visaPage]
+                continueTitle: continueTitle
             )
             flowController.pushViewController(reviewViewController, animated: false)
             return flowController

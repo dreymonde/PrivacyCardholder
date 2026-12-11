@@ -29,26 +29,26 @@ struct ScanReviewPagesTests {
         }
     }
 
-    @Test("Enhanced copies arriving replace the pages' thumbnails in their rows, so a row's open menu stays open")
+    @Test("Edited copies arriving replace the pages' thumbnails in their rows, so a row's open menu stays open")
     func enhancementKeepsTheRows() async throws {
         let photoPage = Self.scan(SimulatedScanCamera.drawPhotoPage())
         let visaImage = SimulatedScanCamera.drawPhotoPage()
         let visa = ScannedExtraPage(id: "visa", kind: .visa, name: nil, scan: Self.scan(visaImage))
-        let review = ScanReviewViewController(cardTypeName: "Passport", front: photoPage, back: nil, isPassport: true, extraPages: [visa], isEnhanced: true)
+        let review = ScanReviewViewController(cardTypeName: "Passport", front: photoPage, back: nil, isPassport: true, extraPages: [visa], adjustments: .automatic, showsEdits: true)
         review.loadViewIfNeeded()
         let rowsBefore = Self.rows(in: review.view)
         #expect(rowsBefore.count == 1)
 
         let deadline = Date.now.addingTimeInterval(10)
-        while review.enhancedImage(of: visa.scan.document) == nil, Date.now < deadline {
+        while review.editedImage(of: visa.scan.document) == nil, Date.now < deadline {
             try await Task.sleep(for: .milliseconds(20))
         }
 
-        let enhancedVisa = try #require(review.enhancedImage(of: visa.scan.document))
+        let editedVisa = try #require(review.editedImage(of: visa.scan.document))
         let rowsAfter = Self.rows(in: review.view)
         #expect(rowsAfter.count == 1)
         #expect(rowsAfter.first === rowsBefore.first)
-        #expect(rowsAfter.first?.image === enhancedVisa)
-        #expect(review.enhancedImage(of: Self.scan(visaImage).document) == nil)
+        #expect(rowsAfter.first?.image === editedVisa)
+        #expect(review.editedImage(of: Self.scan(visaImage).document) == nil)
     }
 }

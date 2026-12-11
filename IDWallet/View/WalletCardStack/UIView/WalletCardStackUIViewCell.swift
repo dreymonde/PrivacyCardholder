@@ -59,8 +59,6 @@ final class WalletCardStackUIViewCell: UICollectionViewCell, UIGestureRecognizer
     @Delegated var didTap: (WalletCardStackUIViewCell) -> Void
     @Delegated var didLongPress: (WalletCardStackUIViewCell) -> Void
     @Delegated var didEndPanWithTranslation: (WalletCardStackUIViewCell, _ translation: CGPoint) -> Void
-    @Delegated var didPressAddCard: (WalletCardStackUIViewCell) -> Void
-    @Delegated var didPressLockWallet: (WalletCardStackUIViewCell) -> Void
     @Delegated var didTapTurnOver: (WalletCardStackUIViewCell) -> Void
     @Delegated var didTapExport: (WalletCardStackUIViewCell) -> Void
     @Delegated var didTapPresent: (WalletCardStackUIViewCell) -> Void
@@ -99,8 +97,6 @@ final class WalletCardStackUIViewCell: UICollectionViewCell, UIGestureRecognizer
         _didTap.removeDelegate()
         _didLongPress.removeDelegate()
         _didEndPanWithTranslation.removeDelegate()
-        _didPressAddCard.removeDelegate()
-        _didPressLockWallet.removeDelegate()
         _didTapTurnOver.removeDelegate()
         _didTapExport.removeDelegate()
         _didTapPresent.removeDelegate()
@@ -231,28 +227,21 @@ final class WalletCardStackUIViewCell: UICollectionViewCell, UIGestureRecognizer
         setDetailsTrayExpanded(layoutAttributes.isExpanded, animated: UIView.inheritedAnimationDuration > 0)
     }
 
-    func configure(with displayItem: WalletCardStackDisplayItem) {
-        switch displayItem {
-        case .title(let title):
-            cardView.configureTitle(title)
-            cardView.accessibilityTraits = []
-            detailsTrayView.configure(fields: [])
-        case .card(let item):
-            if cardView.item != item {
-                cardView.configure(with: item)
-                // A saved card comes back as a new item, and its layout attributes can open the
-                // tray before the cell has the card.
-                if isDetailsTrayExpanded {
-                    stopPassportPages()
-                    startPassportPages()
-                }
+    func configure(with item: WalletCardStackItem) {
+        if cardView.item != item {
+            cardView.configure(with: item)
+            // A saved card comes back as a new item, and its layout attributes can open the
+            // tray before the cell has the card.
+            if isDetailsTrayExpanded {
+                stopPassportPages()
+                startPassportPages()
             }
-            cardView.accessibilityTraits = [.button]
-            detailsTrayView.configure(fields: WalletCardDetailField.fields(for: item.walletCard))
-            detailsTrayView.setCanTurnOver(item.walletCard.hasBack)
-            detailsTrayView.setShowsTurnOver(item.walletCard.card.cardType != .passport)
-            detailsTrayView.setCanExport(item.walletCard.canExport)
         }
+        cardView.accessibilityTraits = [.button]
+        detailsTrayView.configure(fields: WalletCardDetailField.fields(for: item.walletCard))
+        detailsTrayView.setCanTurnOver(item.walletCard.hasBack)
+        detailsTrayView.setShowsTurnOver(item.walletCard.card.cardType != .passport)
+        detailsTrayView.setCanExport(item.walletCard.canExport)
     }
 
     /// A passport closed on another page shows that page fading into its photo page, as a card
@@ -408,13 +397,6 @@ final class WalletCardStackUIViewCell: UICollectionViewCell, UIGestureRecognizer
         closingPan.addTarget(self, action: #selector(cardPanned(_:)))
         closingPan.delegate = self
         contentView.addGestureRecognizer(closingPan)
-        
-        cardView.$didTapAddCard.delegate(to: self) { (self, _) in
-            self.didPressAddCard(self)
-        }
-        cardView.$didTapLockWallet.delegate(to: self) { (self, _) in
-            self.didPressLockWallet(self)
-        }
     }
 
     @objc private func cardTapped() {

@@ -17,13 +17,4 @@ enum WalletCardStackDisplayItem: Hashable {
             return item.id
         }
     }
-
-    var isTitle: Bool {
-        switch self {
-        case .title:
-            return true
-        case .card:
-            return false
-        }
-    }
 }

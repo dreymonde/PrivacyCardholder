@@ -49,11 +49,6 @@ struct OpenSourcePledge: View {
             SettingsFeatureSymbol(name: "chevron.left.forwardslash.chevron.right", size: 88)
                 .padding(.top, 8)
         } sections: {
-            SettingsFeatureSection(
-                title: "License",
-                text: AppLicense.notice,
-                symbolName: "scroll.fill"
-            )
             SettingsFeatureRowGroup {
                 SettingsFeatureRow(title: "Source Code", subtitle: AppLicense.sourceCodeAddress, accessory: .link) {
                     openURL(AppLicense.sourceCodeURL)
@@ -77,6 +72,11 @@ struct OpenSourcePledge: View {
                 title: "No Data Collected",
                 text: "Privacy Cardholder collects no data and shares nothing with anyone. It has no analytics, no tracking and no network connections of its own.",
                 symbolName: "hand.raised.fill"
+            )
+            SettingsFeatureSection(
+                title: "License",
+                text: AppLicense.notice,
+                symbolName: "scroll.fill"
             )
         }
     }

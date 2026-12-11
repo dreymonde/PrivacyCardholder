@@ -35,7 +35,7 @@ enum ScanAdjustmentGroup: CaseIterable {
 
     fileprivate var sliders: [ScanAdjustmentSliderView.Model] {
         switch self {
-        case .auto: [.init(title: "Enhance", range: 0...100, amount: \.enhance)]
+        case .auto: [.init(title: "Strength", range: 1...100, amount: \.enhance, resetAmount: ScanAdjustments.automatic.enhance)]
         case .light: [
             .init(title: "Brightness", range: -100...100, amount: \.brightness),
             .init(title: "Highlights", range: -100...100, amount: \.highlights),
@@ -51,15 +51,15 @@ enum ScanAdjustmentGroup: CaseIterable {
     }
 }
 
-/// The scanned photos with sliders for their light, contrast, colour and sharpness. One set of
-/// adjustments applies to every photo being reviewed. The screen previews them on small copies;
-/// the review makes the full-size photos.
+/// Edit: the scanned photos with the document enhancement, which Enhance turns on, and sliders
+/// for their light, contrast, colour and sharpness. One set of adjustments applies to every photo
+/// being reviewed. The screen previews them on small copies; the review makes the full-size photos.
 final class ScanAdjustmentsViewController: UIViewController {
     @Delegated var didFinish: (ScanAdjustmentsViewController, ScanAdjustments) -> Void
 
     private static let previewLongSide: CGFloat = 1000
 
-    private var adjustments: ScanAdjustments
+    private(set) var adjustments: ScanAdjustments
     private var selectedGroup: ScanAdjustmentGroup
     /// Small copies of the photos, as scanned.
     private let sources: [ScanSide: UIImage]
@@ -103,10 +103,10 @@ final class ScanAdjustmentsViewController: UIViewController {
         self.previews = previews ?? sources
         self.rendersPreviews = rendersPreviews
         super.init(nibName: nil, bundle: nil)
-        title = "Adjust"
+        title = "Edit"
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Reset", primaryAction: UIAction { [weak self] _ in
-            self?.reset()
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Revert", primaryAction: UIAction { [weak self] _ in
+            self?.revert()
         })
     }
 
@@ -161,8 +161,8 @@ final class ScanAdjustmentsViewController: UIViewController {
         showPreview()
     }
 
-    private func reset() {
-        adjustments = .automatic
+    private func revert() {
+        adjustments = ScanAdjustments()
         select(selectedGroup)
         renderPreviews()
     }
@@ -273,13 +273,19 @@ final class ScanAdjustmentsViewController: UIViewController {
             tab.isSelected = tab.group == group
         }
         slidersStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for model in group.sliders {
-            let sliderView = ScanAdjustmentSliderView(model: model, amount: adjustments[keyPath: model.amount])
-            sliderView.$didChange.delegate(to: self) { (self, _, amount) in
-                self.adjustments[keyPath: model.amount] = amount
+        if group == .auto {
+            let switchView = ScanAdjustmentSwitchView(title: "Enhance", isOn: adjustments.enhance > 0)
+            switchView.$didChange.delegate(to: self) { (self, _, isOn) in
+                self.adjustments.enhance = isOn ? ScanAdjustments.automatic.enhance : 0
+                self.showStrength(isOn)
                 self.renderPreviews()
             }
-            slidersStack.addArrangedSubview(sliderView)
+            slidersStack.addArrangedSubview(switchView)
+            showStrength(adjustments.enhance > 0)
+        } else {
+            for model in group.sliders {
+                slidersStack.addArrangedSubview(makeSliderView(model))
+            }
         }
         if group == .colour {
             let switchView = ScanAdjustmentSwitchView(title: "Black & White", isOn: adjustments.isBlackAndWhite)
@@ -288,6 +294,28 @@ final class ScanAdjustmentsViewController: UIViewController {
                 self.renderPreviews()
             }
             slidersStack.addArrangedSubview(switchView)
+        }
+    }
+}
+
+extension ScanAdjustmentsViewController {
+    private func makeSliderView(_ model: ScanAdjustmentSliderView.Model) -> ScanAdjustmentSliderView {
+        let sliderView = ScanAdjustmentSliderView(model: model, amount: adjustments[keyPath: model.amount])
+        sliderView.$didChange.delegate(to: self) { (self, _, amount) in
+            self.adjustments[keyPath: model.amount] = amount
+            self.renderPreviews()
+        }
+        return sliderView
+    }
+
+    /// Strength under Enhance while it is on. The switch stays, so its own animation and
+    /// VoiceOver's place on it carry on.
+    private func showStrength(_ isShown: Bool) {
+        for sliderView in slidersStack.arrangedSubviews where sliderView is ScanAdjustmentSliderView {
+            sliderView.removeFromSuperview()
+        }
+        if isShown, let strength = ScanAdjustmentGroup.auto.sliders.first {
+            slidersStack.addArrangedSubview(makeSliderView(strength))
         }
     }
 }
@@ -366,6 +394,8 @@ final class ScanAdjustmentSliderView: UIView {
         let title: String
         let range: ClosedRange<Float>
         let amount: WritableKeyPath<ScanAdjustments, Double>
+        /// What a double tap sets the slider to.
+        var resetAmount: Double = 0
     }
 
     /// The amount, rounded to a whole number.
@@ -373,8 +403,10 @@ final class ScanAdjustmentSliderView: UIView {
 
     private let valueLabel = UILabel()
     private let slider = UISlider()
+    private let resetAmount: Double
 
     init(model: Model, amount: Double) {
+        resetAmount = model.resetAmount
         super.init(frame: .zero)
         let titleLabel = UILabel()
         titleLabel.text = model.title
@@ -398,7 +430,7 @@ final class ScanAdjustmentSliderView: UIView {
         }, for: .valueChanged)
         updateValueLabel()
 
-        let doubleTap = UITapGestureRecognizer(target: self, action: #selector(resetToZero))
+        let doubleTap = UITapGestureRecognizer(target: self, action: #selector(reset))
         doubleTap.numberOfTapsRequired = 2
         doubleTap.cancelsTouchesInView = false
         doubleTap.delegate = self
@@ -416,13 +448,13 @@ final class ScanAdjustmentSliderView: UIView {
         fatalError("unimplemented")
     }
 
-    @objc func resetToZero() {
-        guard slider.value != 0 else {
+    @objc func reset() {
+        guard slider.value != Float(resetAmount) else {
             return
         }
-        slider.setValue(0, animated: false)
+        slider.setValue(Float(resetAmount), animated: false)
         updateValueLabel()
-        didChange(self, 0)
+        didChange(self, resetAmount)
     }
 
     private func updateValueLabel() {

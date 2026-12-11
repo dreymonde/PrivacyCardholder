@@ -128,7 +128,7 @@ extension HostedTests {
             let stackViewController = try await TestSupport.unlockedStack(cardCount: cardCount)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
                 navigationController.view.layoutIfNeeded()
-                let moreButton = try #require(stackViewController.view.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" && $0.superview is WalletCardUIView })
+                let moreButton = try #require(stackViewController.view.descendants(of: WalletCardStackHeaderView.self).first?.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" })
                 let menu = try #require(moreButton.menu)
                 let reorderAction = try #require(Self.actions(in: menu).first { $0.title == "Reorder" })
                 #expect(reorderAction.attributes.contains(.disabled))
@@ -140,7 +140,7 @@ extension HostedTests {
             let stackViewController = try await TestSupport.unlockedStack(cardCount: Self.cardCount)
             try await TestSupport.shown(WalletNavigationController(stackViewController: stackViewController)) { navigationController, _ in
                 navigationController.view.layoutIfNeeded()
-                let moreButton = try #require(stackViewController.view.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" && $0.superview is WalletCardUIView })
+                let moreButton = try #require(stackViewController.view.descendants(of: WalletCardStackHeaderView.self).first?.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" })
                 let menu = try #require(moreButton.menu)
                 let reorderAction = try #require(Self.actions(in: menu).first { $0.title == "Reorder" })
                 #expect(!reorderAction.attributes.contains(.disabled))

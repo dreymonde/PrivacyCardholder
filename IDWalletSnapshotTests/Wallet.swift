@@ -168,7 +168,7 @@ extension SnapshotTests {
             } interact: { navigationController in
                 navigationController.view.layoutIfNeeded()
                 let stackView = try #require(navigationController.stackViewController.view)
-                let button = try #require(stackView.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" && $0.superview is WalletCardUIView })
+                let button = try #require(stackView.descendants(of: WalletCardStackHeaderView.self).first?.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" })
                 let window = try #require(stackView.window)
                 try await SnapshotTests.presentMenu(of: button, in: window)
             }
@@ -220,7 +220,7 @@ extension SnapshotTests {
             } interact: { navigationController in
                 navigationController.view.layoutIfNeeded()
                 let stackView = try #require(navigationController.stackViewController.view)
-                let button = try #require(stackView.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" && $0.superview is WalletCardUIView })
+                let button = try #require(stackView.descendants(of: WalletCardStackHeaderView.self).first?.descendants(of: UIButton.self).first { $0.accessibilityLabel == "More" })
                 let window = try #require(stackView.window)
                 try await SnapshotTests.presentMenu(of: button, in: window)
             }

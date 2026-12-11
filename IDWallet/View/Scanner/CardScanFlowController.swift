@@ -22,6 +22,15 @@ struct ScannedCardSide {
     /// A passport photo page's lines, as the camera read them with every check passing in the
     /// frame it took the photo from.
     var machineReadableZone: PassportMachineReadableZone?
+    /// How far the user turned the side with Rotate. Its photo is cut out again under the turn
+    /// when its corners change, and taken afresh without it.
+    var turn = ScanPageTurn.none
+
+    /// The size of the photo as it was cut out, before any turn.
+    var sizeAsCutOut: CGSize {
+        let size = document.image.size
+        return turn.swapsSides ? CGSize(width: size.height, height: size.width) : size
+    }
 }
 
 struct ScanFilePage {
@@ -91,8 +100,9 @@ final class CardScanFlowController: UINavigationController {
     private var extraPages: [ScannedExtraPage] = []
     /// The page Add started, until its photo is cut out.
     private var newExtraPage: (id: WalletCardExtraPageID, kind: WalletCardExtraPageKind)?
-    private var isEnhanced = true
-    private var adjustments = ScanAdjustments.automatic
+    /// Whether review's Edited look is chosen, for every photo of the scan.
+    private var showsEdits = false
+    private var adjustments = ScanAdjustments()
     private var reviewViewController: ScanReviewViewController?
     private weak var detailsViewController: CardDetailsViewController?
 
@@ -207,13 +217,18 @@ final class CardScanFlowController: UINavigationController {
         }
     }
 
+    /// The front's photo as it was cut out, before Rotate turned it.
+    private var frontSizeAsCutOut: CGSize? {
+        front?.sizeAsCutOut ?? frontReferenceImage?.size
+    }
+
     /// A back is shown whole within the shape its front sets, so a back cut to a card's shape
     /// behind a front that isn't one would show a fill around it.
     private func shape(for target: ScanTarget) -> ScanPageShape {
         let subjectShape = subject(for: target).shape
         guard
             target == .side(.back),
-            let frontSize = (front?.document.image ?? frontReferenceImage)?.size,
+            let frontSize = frontSizeAsCutOut,
             frontSize.width > 0, frontSize.height > 0
         else {
             return subjectShape
@@ -227,16 +242,44 @@ final class CardScanFlowController: UINavigationController {
 
     /// The shape a side is cut out to. A document of any shape is stored the way up it was cut
     /// out, which the wallet turns to lie flat and Present shows as it is; its back stretched to
-    /// its front's proportions stands the way its front does.
+    /// its front's proportions stands the way its front was cut out, and then turns with it
+    /// (`followsFrontsTurn`).
     private func cutShape(for target: ScanTarget) -> ScanPageShape {
         let shape = shape(for: target)
         guard otherCardShape == .anyShape else {
             return shape
         }
-        guard target == .side(.back), let frontSize = (front?.document.image ?? frontReferenceImage)?.size else {
+        guard target == .side(.back), let frontSize = frontSizeAsCutOut else {
             return shape.keepingOrientation()
         }
         return shape.keepingOrientation(standsWhenStretched: frontSize.height > frontSize.width)
+    }
+
+    /// A back of any shape stretched to its front's proportions turns with the front, as one
+    /// sheet would.
+    private func followsFrontsTurn(_ back: ScannedDocument) -> Bool {
+        otherCardShape == .anyShape && back.usesCardProportions
+    }
+
+    /// The photo cut out of a side's corners under the turns it takes, and the turn of its own it
+    /// keeps. A back that follows its front takes the front's turns and keeps of its own only
+    /// whether it is upside down, so a quarter turn from before it followed can't make it stand
+    /// where its front lies.
+    private func turnedCut(
+        _ document: ScannedDocument,
+        of target: ScanTarget,
+        ownTurn: ScanPageTurn
+    ) -> (document: ScannedDocument, ownTurn: ScanPageTurn) {
+        var keptTurn = ownTurn
+        var turn = ownTurn
+        if target == .side(.back), followsFrontsTurn(document) {
+            keptTurn = ownTurn.upsideDownPart
+            turn = keptTurn + (front?.turn ?? .none)
+        }
+        guard turn != .none else {
+            return (document, keptTurn)
+        }
+        return (document.turned(by: turn) ?? document, keptTurn)
     }
 
     /// A back stretched to a shape is cut again when its front changes, to the shape the front
@@ -256,11 +299,15 @@ final class CardScanFlowController: UINavigationController {
             return back
         }
         var recut = back
-        recut.document = ScannedDocument(
-            image: image,
-            originalImage: back.document.originalImage,
-            quad: back.document.quad,
-            usesCardProportions: stretchesToShape
+        (recut.document, recut.turn) = turnedCut(
+            ScannedDocument(
+                image: image,
+                originalImage: back.document.originalImage,
+                quad: back.document.quad,
+                usesCardProportions: stretchesToShape
+            ),
+            of: .side(.back),
+            ownTurn: back.turn
         )
         return recut
     }
@@ -315,6 +362,7 @@ final class CardScanFlowController: UINavigationController {
         usesCardProportions: Bool,
         filePage: ScanFilePage? = nil,
         machineReadableZone: PassportMachineReadableZone? = nil,
+        turn: ScanPageTurn = .none,
         detectedRectangles: [VisionRectangleDetector.DetectedRectangle]? = nil,
         recognizedTexts: [RecognizedCardText]? = nil
     ) -> ScanCropViewController {
@@ -338,12 +386,14 @@ final class CardScanFlowController: UINavigationController {
             recognizedTexts: recognizedTexts
         )
         cropViewController.$didCrop.delegate(to: self) { (self, cropViewController, document) in
+            let cut = self.turnedCut(document, of: cropViewController.target, ownTurn: turn)
             let scannedSide = ScannedCardSide(
-                document: document,
+                document: cut.document,
                 source: source,
                 focalLengthInPixels: focalLengthInPixels,
                 filePage: filePage,
-                machineReadableZone: machineReadableZone
+                machineReadableZone: machineReadableZone,
+                turn: cut.ownTurn
             )
             self.didScan(scannedSide, target: cropViewController.target)
         }
@@ -452,11 +502,14 @@ final class CardScanFlowController: UINavigationController {
             isPassport: cardType == .passport,
             singlePage: singleExtraPage.map { ScanReviewViewController.SinglePage(id: $0.id, title: $0.title) },
             extraPages: cardType == .passport && !scansOnePage ? extraPages : nil,
-            isEnhanced: isEnhanced,
             adjustments: adjustments,
+            showsEdits: showsEdits,
             offersAddingBack: !scansOnePage,
             continueTitle: finishTitle
         )
+        reviewViewController.$didTapRotate.delegate(to: self) { (self, _, target) in
+            self.rotate(target)
+        }
         reviewViewController.$didTapCrop.delegate(to: self) { (self, _, target) in
             self.adjust(target)
         }
@@ -478,8 +531,8 @@ final class CardScanFlowController: UINavigationController {
             }
             self.showBackStep(after: front)
         }
-        reviewViewController.$didChangeEnhancement.delegate(to: self) { (self, _, isEnhanced) in
-            self.isEnhanced = isEnhanced
+        reviewViewController.$didChangeShowsEdits.delegate(to: self) { (self, _, showsEdits) in
+            self.showsEdits = showsEdits
         }
         reviewViewController.$didChangeAdjustments.delegate(to: self) { (self, _, adjustments) in
             self.adjustments = adjustments
@@ -507,11 +560,11 @@ final class CardScanFlowController: UINavigationController {
         }
     }
 
-    private func didScan(_ scan: ScannedCardSide, target: ScanTarget) {
+    /// Puts the scan in its target's place, or adds it as the page Add started.
+    private func store(_ scan: ScannedCardSide, for target: ScanTarget) {
         switch target {
         case .side(.front):
             front = scan
-            back = back.map(recutToFrontsShape)
         case .side(.back):
             back = scan
         case .extraPage(let id) where singleExtraPage?.id == id:
@@ -523,6 +576,13 @@ final class CardScanFlowController: UINavigationController {
                 extraPages.append(ScannedExtraPage(id: id, kind: newExtraPage.kind, scan: scan))
                 self.newExtraPage = nil
             }
+        }
+    }
+
+    private func didScan(_ scan: ScannedCardSide, target: ScanTarget) {
+        store(scan, for: target)
+        if target == .side(.front) {
+            back = back.map(recutToFrontsShape)
         }
 
         if case .extraPage(let id) = target, let detailsViewController, viewControllers.contains(detailsViewController) {
@@ -589,9 +649,48 @@ final class CardScanFlowController: UINavigationController {
             focalLengthInPixels: scan.focalLengthInPixels,
             usesCardProportions: scan.document.usesCardProportions,
             filePage: scan.filePage,
-            machineReadableZone: scan.machineReadableZone
+            machineReadableZone: scan.machineReadableZone,
+            turn: scan.turn
         )
         pushViewController(cropViewController, animated: true)
+    }
+
+    /// A document of any shape turns a quarter, which can make it stand where it lay; every other
+    /// page, and a back that keeps its front's proportions by turning with it, turns upside down.
+    private func turn(for target: ScanTarget, of scan: ScannedCardSide) -> ScanPageTurn {
+        guard otherCardShape == .anyShape, !(target == .side(.back) && followsFrontsTurn(scan.document)) else {
+            return .halfTurn
+        }
+        return .quarterTurnCounterclockwise
+    }
+
+    /// Turns a side, and a back that follows its front with the front.
+    private func rotate(_ target: ScanTarget) {
+        guard let scan = scanned(target) else {
+            return
+        }
+        let turn = turn(for: target, of: scan)
+        guard let turnedScan = turned(scan, by: turn) else {
+            return
+        }
+        var rotatedScan = turnedScan
+        rotatedScan.turn = scan.turn + turn
+        store(rotatedScan, for: target)
+        if target == .side(.front), let back, followsFrontsTurn(back.document) {
+            self.back = turned(back, by: turn) ?? back
+        }
+        reviewViewController?.update(front: reviewedFront, back: back, extraPages: extraPages)
+    }
+
+    /// The scan with its photo turned, and its edited copy on review turned with it.
+    private func turned(_ scan: ScannedCardSide, by turn: ScanPageTurn) -> ScannedCardSide? {
+        guard let turnedDocument = scan.document.turned(by: turn) else {
+            return nil
+        }
+        var turnedScan = scan
+        turnedScan.document = turnedDocument
+        reviewViewController?.turnEditedImage(of: scan.document, into: turnedScan.document, by: turn)
+        return turnedScan
     }
 
     /// Takes the photo again the way it came.
@@ -681,10 +780,10 @@ final class CardScanFlowController: UINavigationController {
     }
 
     private func finalImage(of side: ScannedCardSide) -> UIImage {
-        guard isEnhanced else {
+        guard showsEdits, adjustments.changesPhoto else {
             return side.document.image
         }
-        return reviewViewController?.enhancedImage(of: side.document)
+        return reviewViewController?.editedImage(of: side.document)
             ?? ScanImageProcessing.adjusted(side.document.image, with: adjustments)
             ?? side.document.image
     }

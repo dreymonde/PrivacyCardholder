@@ -5,9 +5,7 @@
 //  UIView-backed wallet card control.
 //
 
-import SwiftUI
 import UIKit
-import Delegated
 
 /// What a card's faces cast, in the card's own coordinates.
 struct WalletCardFaceShadow: Equatable {
@@ -32,25 +30,10 @@ final class WalletCardUIView: UIControl {
     let frontContentView = UIView()
     let backContentView = UIView()
     private(set) var item: WalletCardStackItem?
-    private(set) var representedTitle: String?
     private var rotationDegrees: CGFloat = 0
     private var isDissolvingToFront = false
     private var dissolveAnimator: UIViewPropertyAnimator?
     private var cornerRadius = WalletCardStackConfiguration().cardCornerRadius
-
-    @Delegated var didTapAddCard: (WalletCardUIView) -> Void
-    @Delegated var didTapLockWallet: (WalletCardUIView) -> Void
-    
-    private static let headerButtonSize: CGFloat = 44
-    private static let headerButtonSpacing: CGFloat = 8
-
-    private let moreButton = makeHeaderButton(systemName: "ellipsis", accessibilityLabel: "More", isPrimary: false)
-    private let lockButton = makeHeaderButton(systemName: "lock", accessibilityLabel: "Lock Cardholder", isPrimary: false)
-    private let addCardButton = makeHeaderButton(systemName: "plus", accessibilityLabel: "Add a card", isPrimary: true)
-
-    private var headerButtons: [UIButton] {
-        [moreButton, lockButton, addCardButton]
-    }
 
     /// The face the card shows once any running flip finishes.
     private(set) var isTurnedOver = false
@@ -67,10 +50,8 @@ final class WalletCardUIView: UIControl {
 
     func configure(with item: WalletCardStackItem) {
         self.item = item
-        representedTitle = nil
         accessibilityLabel = item.walletCard.title
-        headerButtons.forEach { $0.isHidden = true }
-        
+
         frontContentView.replaceContent(
             WalletCardContentUIView(
                 walletCard: item.walletCard,
@@ -84,70 +65,6 @@ final class WalletCardUIView: UIControl {
         backContentView.replaceContent(backContent)
         isTurnedOver = false
         setRotationDegrees(0)
-    }
-
-    func configureTitle(_ title: String) {
-        guard representedTitle != title else {
-            return
-        }
-
-        item = nil
-        representedTitle = title
-        frontContentView.replaceContent(
-            UIHostingConfiguration {
-                ZStack(alignment: .topLeading) {
-                    Color.clear
-
-                    Text(title)
-                        .font(.system(size: 24, weight: .heavy))
-                        .tracking(-0.48)
-                        .foregroundStyle(Color(uiColor: AppPalette.primaryText))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(height: Self.headerButtonSize)
-                }
-                .ignoresSafeArea()
-            }
-            .margins(.all, 0)
-            .makeContentView()
-        )
-        backContentView.replaceContent(UIView())
-        accessibilityLabel = title
-        isTurnedOver = false
-        setRotationDegrees(0)
-        headerButtons.forEach { $0.isHidden = false }
-    }
-
-    /// The header card's ⋯ menu.
-    func setHeaderMenu(_ menu: UIMenu?) {
-        moreButton.menu = menu
-    }
-
-    #if DEBUG
-    /// Clear, over the title; a long press opens its menu.
-    private lazy var debugMenuButton: UIButton = {
-        let button = UIButton()
-        addSubview(button)
-        button.pin(\.leadingAnchor)
-        button.pin(\.topAnchor)
-        button.set(\.widthAnchor, equalTo: 180)
-        button.set(\.heightAnchor, equalTo: Self.headerButtonSize)
-        return button
-    }()
-
-    /// The menu a long press on the header card's title opens.
-    func setDebugMenu(_ menu: UIMenu?) {
-        debugMenuButton.menu = menu
-        debugMenuButton.isHidden = menu == nil || representedTitle == nil
-    }
-    #endif
-
-    @objc private func handleAddCardTapped() {
-        didTapAddCard(self)
-    }
-
-    @objc private func handleLockTapped() {
-        didTapLockWallet(self)
     }
 
     func setExpanded(_ expanded: Bool, cornerRadius: CGFloat, shadow: WalletCardFaceShadow, contactShadowOpacity: Float) {
@@ -244,15 +161,6 @@ final class WalletCardUIView: UIControl {
         backContentView.frame = backFace.bounds
         updateShadowPaths()
         updateFaceTransforms()
-
-        for (index, button) in headerButtons.reversed().enumerated() {
-            button.frame = CGRect(
-                x: bounds.width - CGFloat(index + 1) * Self.headerButtonSize - CGFloat(index) * Self.headerButtonSpacing,
-                y: 0,
-                width: Self.headerButtonSize,
-                height: Self.headerButtonSize
-            )
-        }
     }
 
     deinit {
@@ -286,33 +194,6 @@ final class WalletCardUIView: UIControl {
         frontFace.addSubview(frontContentView)
         backFace.addSubview(backContentView)
         updateFaceTransforms()
-
-        addCardButton.addTarget(self, action: #selector(handleAddCardTapped), for: .touchUpInside)
-        lockButton.addTarget(self, action: #selector(handleLockTapped), for: .touchUpInside)
-        moreButton.showsMenuAsPrimaryAction = true
-        headerButtons.forEach(addSubview)
-    }
-
-    private static func makeHeaderButton(systemName: String, accessibilityLabel: String, isPrimary: Bool) -> UIButton {
-        var config = isPrimary ? UIButton.Configuration.filled() : UIButton.Configuration.plain()
-        config.image = UIImage(
-            systemName: systemName,
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-        )
-        config.cornerStyle = .fixed
-        config.background.cornerRadius = 12
-        if isPrimary {
-            config.baseBackgroundColor = AppPalette.primaryText
-            config.baseForegroundColor = AppPalette.background
-        } else {
-            config.baseForegroundColor = AppPalette.primaryText
-            config.background.strokeColor = AppPalette.controlBorder
-            config.background.strokeWidth = 1
-        }
-        let button = UIButton(configuration: config)
-        button.accessibilityLabel = accessibilityLabel
-        button.isHidden = true
-        return button
     }
 
     private func updateShadow(_ shadow: WalletCardFaceShadow) {

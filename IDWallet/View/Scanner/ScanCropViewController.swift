@@ -51,12 +51,6 @@ final class ScanCropViewController: UIViewController {
     private let subject: ScanSubject
     private let secondaryAction: SecondaryAction
 
-    private struct Drag {
-        let handle: CornerPosition
-        let startLocation: CGPoint
-        let startHandlePoint: CGPoint
-    }
-
     /// Upright.
     private let image: UIImage
     private let focalLengthInPixels: CGFloat?
@@ -103,7 +97,7 @@ final class ScanCropViewController: UIViewController {
     private static let videoQuadReplacementTolerance: CGFloat = 0.08
 
     private var dragOrder = CornerDragOrder()
-    private var drag: Drag?
+    private var drag: HandleDrag?
 
     private let editingArea = UIView()
     /// Where the photo may go; the photo takes the biggest part of it that fits its proportions.
@@ -491,18 +485,14 @@ final class ScanCropViewController: UIViewController {
         switch gesture.state {
         case .began:
             let handle = location.closestHandle(in: drawnQuad, includingEdgeMidpoints: quadView.showsEdgeHandles)
-            drag = Drag(handle: handle, startLocation: location, startHandlePoint: drawnQuad[handle])
+            drag = HandleDrag(handle: handle, fingerLocation: location, handlePoint: drawnQuad[handle])
             showMagnifier(for: handle)
         case .changed:
-            guard let drag else {
+            guard let handle = drag?.handle, let target = drag?.handlePoint(forFingerAt: location) else {
                 return
             }
-            let target = CGPoint(
-                x: drag.startHandlePoint.x + location.x - drag.startLocation.x,
-                y: drag.startHandlePoint.y + location.y - drag.startLocation.y
-            )
-            moveHandle(drag.handle, to: target)
-            showMagnifier(for: drag.handle)
+            moveHandle(handle, to: target)
+            showMagnifier(for: handle)
         default:
             drag = nil
             magnifierView.isHidden = true

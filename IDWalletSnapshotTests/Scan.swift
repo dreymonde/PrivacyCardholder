@@ -193,10 +193,13 @@ extension SnapshotTests {
             try await recordSnapshot { Self.addBack(frontSource: .files) }
         }
 
+        /// The review of the Fëanor card, with the photos as scanned unless `isEdited` gives them
+        /// Enhance at 80, from the fixtures, and `showsEdits` chooses that look.
         static func review(
             front: UIImage? = TestSupport.feanorCardFront,
             back: UIImage?,
-            isEnhanced: Bool,
+            isEdited: Bool = false,
+            showsEdits: Bool = false,
             singleSide: ScanSide? = nil
         ) throws -> CardScanFlowController {
             let flowController = CardScanFlowController(cardType: .payment, start: .photo(SnapshotTests.feanorPhoto), singleSide: singleSide, detectedRectangles: [])
@@ -205,29 +208,38 @@ extension SnapshotTests {
                 cardTypeName: AddCardType.payment.name,
                 front: front.map(SnapshotTests.scannedSide),
                 back: back.map(SnapshotTests.scannedSide),
-                isEnhanced: isEnhanced,
+                adjustments: isEdited ? .automatic : ScanAdjustments(),
+                showsEdits: showsEdits,
                 offersAddingBack: singleSide == nil,
-                enhancedImages: [.side(.front): fixtures.enhancedFront, .side(.back): fixtures.enhancedBack]
+                editedImages: isEdited ? [.side(.front): fixtures.enhancedFront, .side(.back): fixtures.enhancedBack] : [:]
             )
             flowController.pushViewController(reviewViewController, animated: false)
             return flowController
         }
 
-        @Test("Reviewing both sides, enhanced")
+        @Test("Reviewing both sides, edited, with Edited chosen")
         func review() async throws {
-            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEnhanced: true) }
+            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEdited: true, showsEdits: true) }
         }
 
-        static func adjustments(_ group: ScanAdjustmentGroup) throws -> CardScanFlowController {
-            let flowController = try Self.review(back: TestSupport.feanorCardBack, isEnhanced: true)
+        @Test("Reviewing both sides, edited, with Original chosen")
+        func reviewOriginalAfterEdit() async throws {
+            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEdited: true) }
+        }
+
+        /// Edit over the review, untouched, or with Enhance on at 80.
+        static func editor(_ group: ScanAdjustmentGroup = .auto, back: UIImage? = TestSupport.feanorCardBack, isEnhanced: Bool = false) throws -> CardScanFlowController {
+            let flowController = try Self.review(back: back, isEdited: isEnhanced, showsEdits: isEnhanced)
             let fixtures = try SnapshotTests.scanFixtures.get()
+            var previews: [ScanSide: UIImage] = [.front: isEnhanced ? fixtures.enhancedFront : TestSupport.feanorCardFront]
+            previews[.back] = back.map { isEnhanced ? fixtures.enhancedBack : $0 }
             flowController.pushViewController(
                 ScanAdjustmentsViewController(
                     front: TestSupport.feanorCardFront,
-                    back: TestSupport.feanorCardBack,
-                    adjustments: .automatic,
+                    back: back,
+                    adjustments: isEnhanced ? .automatic : ScanAdjustments(),
                     selectedGroup: group,
-                    previews: [.front: fixtures.enhancedFront, .back: fixtures.enhancedBack],
+                    previews: previews,
                     rendersPreviews: false
                 ),
                 animated: false
@@ -235,58 +247,66 @@ extension SnapshotTests {
             return flowController
         }
 
-        @Test("Adjusting a card with no back")
+        @Test("Editing a card with no back")
         func adjustmentsFrontOnly() async throws {
-            try await recordSnapshot {
-                let flowController = try Self.review(back: nil, isEnhanced: true)
-                let fixtures = try SnapshotTests.scanFixtures.get()
-                flowController.pushViewController(
-                    ScanAdjustmentsViewController(
-                        front: TestSupport.feanorCardFront,
-                        back: nil,
-                        adjustments: .automatic,
-                        previews: [.front: fixtures.enhancedFront],
-                        rendersPreviews: false
-                    ),
-                    animated: false
-                )
-                return flowController
-            }
+            try await recordSnapshot { try Self.editor(back: nil) }
         }
 
-        @Test("Adjusting the photos, Light")
+        @Test("Editing the photos, Light")
         func adjustmentsLight() async throws {
-            try await recordSnapshot { try Self.adjustments(.light) }
+            try await recordSnapshot { try Self.editor(.light) }
         }
 
-        @Test("Adjusting the photos, Colour")
+        @Test("Editing the photos, Colour")
         func adjustmentsColour() async throws {
-            try await recordSnapshot { try Self.adjustments(.colour) }
+            try await recordSnapshot { try Self.editor(.colour) }
         }
 
-        @Test("Adjusting the photos, Auto")
+        @Test("Editing the photos, untouched, on Auto with Enhance off")
         func adjustmentsAuto() async throws {
-            try await recordSnapshot { try Self.adjustments(.auto) }
+            try await recordSnapshot { try Self.editor(.auto) }
         }
 
-        @Test("Reviewing both sides, original")
+        @Test("Editing the photos, Enhance on")
+        func adjustmentsEnhanceOn() async throws {
+            try await recordSnapshot { try Self.editor(.auto, isEnhanced: true) }
+        }
+
+        @Test("Reviewing both sides, before any edit")
         func reviewOriginal() async throws {
-            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack, isEnhanced: false) }
+            try await recordSnapshot { try Self.review(back: TestSupport.feanorCardBack) }
         }
 
         @Test("Reviewing the front, with no back")
         func reviewFrontOnly() async throws {
-            try await recordSnapshot { try Self.review(back: nil, isEnhanced: true) }
+            try await recordSnapshot { try Self.review(back: nil) }
         }
 
         @Test("Reviewing a replacement front of a stored card")
         func reviewReplacingFront() async throws {
-            try await recordSnapshot { try Self.review(back: nil, isEnhanced: true, singleSide: .front) }
+            try await recordSnapshot { try Self.review(back: nil, singleSide: .front) }
         }
 
         @Test("Reviewing a replacement back of a stored card")
         func reviewReplacingBack() async throws {
-            try await recordSnapshot { try Self.review(front: nil, back: TestSupport.feanorCardBack, isEnhanced: true, singleSide: .back) }
+            try await recordSnapshot { try Self.review(front: nil, back: TestSupport.feanorCardBack, singleSide: .back) }
         }
+
+        @Test("Reviewing a document of any shape that Rotate turned to stand")
+        func reviewAnyShapeRotated() async throws {
+            try await recordSnapshot {
+                let flowController = CardScanFlowController(cardType: .other, start: .photo(SnapshotTests.feanorPhoto), otherCardShape: .anyShape, detectedRectangles: [])
+                let turnedFront = try #require(ScanImageProcessing.turned(SnapshotTests.insuranceCardDocument.photo, by: .quarterTurnCounterclockwise))
+                let reviewViewController = ScanReviewViewController(
+                    cardTypeName: AddCardType.other.name,
+                    front: SnapshotTests.scannedSide(turnedFront),
+                    back: nil,
+                    editedImages: [:]
+                )
+                flowController.pushViewController(reviewViewController, animated: false)
+                return flowController
+            }
+        }
+
     }
 }

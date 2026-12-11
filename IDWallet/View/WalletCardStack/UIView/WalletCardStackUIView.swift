@@ -41,10 +41,10 @@ final class WalletCardStackUIView: UIView {
         }
     }
 
-    /// The header card's ⋯ menu.
+    /// The header's ⋯ menu.
     var headerMenu: UIMenu? {
         didSet {
-            titleCell?.cardView.setHeaderMenu(headerMenu)
+            headerCell?.headerView.setMenu(headerMenu)
         }
     }
 
@@ -52,7 +52,7 @@ final class WalletCardStackUIView: UIView {
     /// The menu a long press on the title opens.
     var debugMenu: UIMenu? {
         didSet {
-            titleCell?.cardView.setDebugMenu(debugMenu)
+            headerCell?.headerView.setDebugMenu(debugMenu)
         }
     }
     #endif
@@ -393,29 +393,42 @@ final class WalletCardStackUIView: UIView {
             self.configure(rowView, at: indexPath)
         }
 
-        let registration = UICollectionView.CellRegistration<WalletCardStackUIViewCell, WalletCardStackDisplayItem> { [weak self] cell, _, displayItem in
+        let headerRegistration = UICollectionView.CellRegistration<WalletCardStackHeaderCell, String> { [weak self] cell, _, title in
+            guard let self else {
+                return
+            }
+
+            cell.headerView.configure(title: title)
+            cell.headerView.setMenu(headerMenu)
+            #if DEBUG
+            cell.headerView.setDebugMenu(debugMenu)
+            #endif
+            cell.headerView.$didTapAddCard.delegate(to: self) { (self, _) in
+                self.didTapAddCard(self)
+            }
+            cell.headerView.$didTapLockWallet.delegate(to: self) { (self, _) in
+                self.didTapLockWallet(self)
+            }
+        }
+
+        let cardRegistration = UICollectionView.CellRegistration<WalletCardStackUIViewCell, WalletCardStackItem> { [weak self] cell, _, item in
             guard let self else {
                 return
             }
 
             setupDelegated(forCell: cell)
-            cell.configure(with: displayItem)
-            if displayItem.isTitle {
-                cell.cardView.setHeaderMenu(headerMenu)
-            }
-            #if DEBUG
-            cell.cardView.setDebugMenu(displayItem.isTitle ? debugMenu : nil)
-            #endif
+            cell.configure(with: item)
         }
 
         dataSource = UICollectionViewDiffableDataSource<Section, WalletCardStackDisplayItem>(
             collectionView: collectionView
         ) { collectionView, indexPath, displayItem in
-            collectionView.dequeueConfiguredReusableCell(
-                using: registration,
-                for: indexPath,
-                item: displayItem
-            )
+            switch displayItem {
+            case .title(let title):
+                collectionView.dequeueConfiguredReusableCell(using: headerRegistration, for: indexPath, item: title)
+            case .card(let item):
+                collectionView.dequeueConfiguredReusableCell(using: cardRegistration, for: indexPath, item: item)
+            }
         }
         let headingRegistration = UICollectionView.SupplementaryRegistration<WalletCardSectionHeadingView>(
             elementKind: WalletCardStackUIViewLayout.headingElementKind
@@ -506,8 +519,6 @@ final class WalletCardStackUIView: UIView {
             }
             self.selectedCardDidRequestNewPage(self, item, kind, source)
         }
-        cell.$didPressAddCard.pipe(via: self, to: \.$didTapAddCard, transform: { c,_ in c })
-        cell.$didPressLockWallet.pipe(via: self, to: \.$didTapLockWallet, transform: { c,_ in c })
     }
 
     private func updateMoreMenu() {
@@ -634,7 +645,6 @@ final class WalletCardStackUIView: UIView {
     @objc private func followCuts() {
         let cardCells = collectionView.visibleCells
             .compactMap { $0 as? WalletCardStackUIViewCell }
-            .filter { $0.cardView.item != nil }
         guard viewMode == .stack, transitionAnimator != nil || lockedPoseAnimator != nil else {
             cutFollower?.invalidate()
             cutFollower = nil
@@ -819,11 +829,11 @@ final class WalletCardStackUIView: UIView {
         displayedItems.first { $0.itemID == itemID }
     }
 
-    private var titleCell: WalletCardStackUIViewCell? {
+    private var headerCell: WalletCardStackHeaderCell? {
         guard let title, let indexPath = dataSource?.indexPath(for: .title(title)) else {
             return nil
         }
-        return collectionView.cellForItem(at: indexPath) as? WalletCardStackUIViewCell
+        return collectionView.cellForItem(at: indexPath) as? WalletCardStackHeaderCell
     }
 
     /// Shows a page of the opened passport, now or once it loads.

@@ -12,12 +12,13 @@ enum ScanReviewPageChange {
     case delete
 }
 
-/// The scanned sides, a choice between the original and the enhanced look, a way to adjust the
-/// enhanced look, and a way back to crop or retake either side. Replacing one side of a stored card reviews that side alone, and
-/// adding or replacing one of a passport's extra pages reviews that page alone.
+/// The scanned sides, a choice between the original look and, once the photos are edited, the
+/// edited one, a way to edit them, and ways to rotate, crop or retake either side. Replacing one
+/// side of a stored card reviews that side alone, and adding or replacing one of a passport's
+/// extra pages reviews that page alone.
 ///
 /// A passport's review shows its photo page in the front's place, and its other pages under More
-/// pages, each with a menu to change its kind or name, adjust, retake or delete it.
+/// pages, each with a menu to change its kind or name, adjust, rotate, retake or delete it.
 final class ScanReviewViewController: UIViewController {
     /// One of a passport's extra pages, reviewed alone in the front's place.
     struct SinglePage {
@@ -25,12 +26,13 @@ final class ScanReviewViewController: UIViewController {
         let title: String
     }
 
+    @Delegated var didTapRotate: (ScanReviewViewController, ScanTarget) -> Void
     @Delegated var didTapCrop: (ScanReviewViewController, ScanTarget) -> Void
     @Delegated var didTapRetake: (ScanReviewViewController, ScanTarget) -> Void
     @Delegated var didTapAddBack: (ScanReviewViewController) -> Void
     @Delegated var didChooseNewPageKind: (ScanReviewViewController, WalletCardExtraPageKind) -> Void
     @Delegated var didChangePage: (ScanReviewViewController, WalletCardExtraPageID, ScanReviewPageChange) -> Void
-    @Delegated var didChangeEnhancement: (ScanReviewViewController, Bool) -> Void
+    @Delegated var didChangeShowsEdits: (ScanReviewViewController, Bool) -> Void
     @Delegated var didChangeAdjustments: (ScanReviewViewController, ScanAdjustments) -> Void
     @Delegated var didTapContinue: (ScanReviewViewController) -> Void
 
@@ -41,16 +43,17 @@ final class ScanReviewViewController: UIViewController {
     /// A passport's pages beyond the photo page; nil for a card, and for a passport whose pages
     /// are managed elsewhere.
     private var extraPages: [ScannedExtraPage]?
-    private var isEnhanced: Bool
-    /// What the Enhanced look does to every photo on the screen.
+    /// Whether the Edited look is chosen, which only photos with edits have.
+    private var showsEdits: Bool
+    /// What the Edited look does to every photo on the screen.
     private(set) var adjustments: ScanAdjustments
-    private let enhancesMissingImages: Bool
+    private let editsMissingImages: Bool
     private let offersAddingBack: Bool
     private let continueTitle: String
 
     private let originalChoice: ScanLookChoiceView
-    private let enhancedChoice: ScanLookChoiceView
-    private let adjustChoice: ScanLookChoiceView
+    private let editedChoice: ScanLookChoiceView
+    private let editChoice: ScanLookChoiceView
     private let frontImageView = ScanCardImageView()
     private let frontSection = UIStackView()
     private let backImageView = ScanCardImageView()
@@ -60,17 +63,17 @@ final class ScanReviewViewController: UIViewController {
     private let backHeaderContainer = UIView()
     private lazy var extraPagesSection = ScanExtraPagesSectionView(addMenu: makeAddPageMenu())
 
-    /// Enhanced copies of the photos on the screen, by photo, each with the adjustments it was
+    /// Edited copies of the photos on the screen, by photo, each with the adjustments it was
     /// made with. A copy made with earlier adjustments stays on screen until its new one is made.
-    private var enhancedImages: [ScannedDocument.ID: (image: UIImage, adjustments: ScanAdjustments)] = [:]
+    private var editedImages: [ScannedDocument.ID: (image: UIImage, adjustments: ScanAdjustments)] = [:]
 
-    /// The enhanced copy of one of the photos on the screen, once it is made with the current
+    /// The edited copy of one of the photos on the screen, once it is made with the current
     /// adjustments.
-    func enhancedImage(of document: ScannedDocument) -> UIImage? {
-        guard isOnScreen(document.id), let enhanced = enhancedImages[document.id], enhanced.adjustments == adjustments else {
+    func editedImage(of document: ScannedDocument) -> UIImage? {
+        guard isOnScreen(document.id), let edited = editedImages[document.id], edited.adjustments == adjustments else {
             return nil
         }
-        return enhanced.image
+        return edited.image
     }
 
     /// - Parameters:
@@ -78,7 +81,8 @@ final class ScanReviewViewController: UIViewController {
     ///   - singlePage: The extra page `front` holds in place of the photo page.
     ///   - extraPages: A passport's pages beyond the photo page, which is `front`; nil for a card,
     ///     and for a passport whose photo page alone is being replaced.
-    ///   - enhancedImages: Enhanced copies of the photos to show in place of enhancing them here.
+    ///   - showsEdits: Whether the Edited look is chosen; only with `adjustments` that change the photos.
+    ///   - editedImages: Edited copies of the photos to show in place of editing them here.
     init(
         cardTypeName: String,
         front: ScannedCardSide?,
@@ -86,31 +90,31 @@ final class ScanReviewViewController: UIViewController {
         isPassport: Bool = false,
         singlePage: SinglePage? = nil,
         extraPages: [ScannedExtraPage]? = nil,
-        isEnhanced: Bool,
-        adjustments: ScanAdjustments = .automatic,
+        adjustments: ScanAdjustments = ScanAdjustments(),
+        showsEdits: Bool = false,
         offersAddingBack: Bool = true,
         continueTitle: String = "Continue",
-        enhancedImages: [ScanTarget: UIImage]? = nil
+        editedImages: [ScanTarget: UIImage]? = nil
     ) {
         self.front = front
         self.back = back
         self.isPassport = isPassport
         self.singlePage = singlePage
         self.extraPages = extraPages
-        self.isEnhanced = isEnhanced
+        self.showsEdits = showsEdits && adjustments.changesPhoto
         self.adjustments = adjustments
         self.offersAddingBack = offersAddingBack
         self.continueTitle = continueTitle
         let choiceImageHeight: CGFloat = isPassport ? 80 / PassportPhotoPageView.aspectRatio : 50
         originalChoice = ScanLookChoiceView(title: "Original", imageHeight: choiceImageHeight)
-        enhancedChoice = ScanLookChoiceView(title: "Enhanced", imageHeight: choiceImageHeight)
-        adjustChoice = ScanLookChoiceView(title: "Adjust", imageHeight: choiceImageHeight, systemImageName: "slider.horizontal.3")
-        enhancesMissingImages = enhancedImages == nil
+        editedChoice = ScanLookChoiceView(title: "Edited", imageHeight: choiceImageHeight)
+        editChoice = ScanLookChoiceView(title: "Edit", imageHeight: choiceImageHeight, systemImageName: "slider.horizontal.3")
+        editsMissingImages = editedImages == nil
         let scansByTarget: [(ScanTarget, ScannedCardSide?)] = [(.side(.front), front), (.side(.back), back)]
             + (extraPages ?? []).map { (.extraPage($0.id), $0.scan) }
         for (target, scan) in scansByTarget {
-            if let scan, let enhancedImage = enhancedImages?[target] {
-                self.enhancedImages[scan.document.id] = (enhancedImage, adjustments)
+            if let scan, let editedImage = editedImages?[target] {
+                self.editedImages[scan.document.id] = (editedImage, adjustments)
             }
         }
         super.init(nibName: nil, bundle: nil)
@@ -118,10 +122,11 @@ final class ScanReviewViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
     }
 
-    private func showAdjustments() {
+    /// Edit opens on the current edits, which the Original look keeps while it is chosen.
+    private func showEditor() {
         var previews: [ScanSide: UIImage] = [:]
-        previews[.front] = front.map(enhancedOrScannedImage)
-        previews[.back] = back.map(enhancedOrScannedImage)
+        previews[.front] = front.map(editedOrScannedImage)
+        previews[.back] = back.map(editedOrScannedImage)
         let adjustmentsViewController = ScanAdjustmentsViewController(
             front: front?.document.image,
             back: back?.document.image,
@@ -135,14 +140,18 @@ final class ScanReviewViewController: UIViewController {
         navigationController?.pushViewController(adjustmentsViewController, animated: true)
     }
 
-    /// Adjusting chooses the Enhanced look, which is the one the adjustments change.
+    /// Edits choose the Edited look; no edits leave only Original.
     private func setAdjustments(_ adjustments: ScanAdjustments) {
         if self.adjustments != adjustments {
             self.adjustments = adjustments
+            if !adjustments.changesPhoto {
+                editedImages = [:]
+            }
             didChangeAdjustments(self, adjustments)
-            enhanceMissingImages()
+            makeMissingEditedImages()
         }
-        setEnhanced(true)
+        setShowsEdits(adjustments.changesPhoto)
+        updateImages()
     }
 
     required init?(coder: NSCoder) {
@@ -154,11 +163,11 @@ final class ScanReviewViewController: UIViewController {
         view.backgroundColor = AppPalette.background
 
         originalChoice.addTarget(self, action: #selector(originalTapped), for: .touchUpInside)
-        enhancedChoice.addTarget(self, action: #selector(enhancedTapped), for: .touchUpInside)
-        adjustChoice.addAction(UIAction { [weak self] _ in
-            self?.showAdjustments()
+        editedChoice.addTarget(self, action: #selector(editedTapped), for: .touchUpInside)
+        editChoice.addAction(UIAction { [weak self] _ in
+            self?.showEditor()
         }, for: .touchUpInside)
-        let choices = UIStackView(arrangedSubviews: [originalChoice, enhancedChoice, adjustChoice])
+        let choices = UIStackView(arrangedSubviews: [originalChoice, editedChoice, editChoice])
         choices.spacing = 12
         let choicesRow = UIStackView(arrangedSubviews: [UIView(), choices, UIView()])
         choicesRow.distribution = .equalCentering
@@ -243,10 +252,10 @@ final class ScanReviewViewController: UIViewController {
         frontSection.isHidden = front == nil
         backSection.isHidden = back == nil
         missingBackSection.isHidden = back != nil || !offersAddingBack
-        enhancedImages = enhancedImages.filter { isOnScreen($0.key) }
+        editedImages = editedImages.filter { isOnScreen($0.key) }
         updateExtraPageRows()
         updateImages()
-        enhanceMissingImages()
+        makeMissingEditedImages()
     }
 
     private func makeRetakeButton(for side: ScannedCardSide) -> UIButton {
@@ -262,6 +271,13 @@ final class ScanReviewViewController: UIViewController {
 
     private func replaceHeader(in container: UIView, title: String, target: ScanTarget, retakeButton: UIButton) {
         container.subviews.forEach { $0.removeFromSuperview() }
+        let rotateButton = ScanButton.makeSymbolOnly(title: "Rotate", systemName: "rotate.left", style: .lightOutlined)
+        rotateButton.addAction(UIAction { [weak self] _ in
+            guard let self else {
+                return
+            }
+            didTapRotate(self, target)
+        }, for: .touchUpInside)
         let adjustButton = ScanButton.make(title: "Crop", systemName: "crop", style: .lightOutlined)
         adjustButton.addAction(UIAction { [weak self] _ in
             guard let self else {
@@ -275,17 +291,17 @@ final class ScanReviewViewController: UIViewController {
             }
             didTapRetake(self, target)
         }, for: .touchUpInside)
-        let header = ScanSectionHeaderView(title: title, buttons: [adjustButton, retakeButton])
+        let header = ScanSectionHeaderView(title: title, buttons: [rotateButton, adjustButton, retakeButton])
         container.addSubview(header)
         header.pin()
     }
 
     private func updateImages() {
         if let previewSide = front ?? back {
-            let enhanced = enhancedImages[previewSide.document.id]?.image
-            originalChoice.configure(image: previewSide.document.image, isSelected: !isEnhanced)
-            enhancedChoice.configure(image: enhanced ?? previewSide.document.image, isSelected: isEnhanced)
+            originalChoice.configure(image: previewSide.document.image, isSelected: !showsEdits)
+            editedChoice.configure(image: editedOrScannedImage(of: previewSide), isSelected: showsEdits)
         }
+        editedChoice.isHidden = !adjustments.changesPhoto
         if let front {
             frontImageView.image = displayedImage(for: front)
         }
@@ -337,6 +353,12 @@ final class ScanReviewViewController: UIViewController {
             }
             didTapCrop(self, .extraPage(page.id))
         }
+        let rotate = UIAction(title: "Rotate") { [weak self] _ in
+            guard let self else {
+                return
+            }
+            didTapRotate(self, .extraPage(page.id))
+        }
         let retake = UIAction(title: page.scan.source == .camera ? "Retake" : "Replace") { [weak self] _ in
             guard let self else {
                 return
@@ -349,7 +371,7 @@ final class ScanReviewViewController: UIViewController {
             }
             didChangePage(self, page.id, .delete)
         }
-        return UIMenu(children: [kindMenu, name, adjust, retake, delete])
+        return UIMenu(children: [kindMenu, name, adjust, rotate, retake, delete])
     }
 
     func askForName(of page: ScannedExtraPage, animated: Bool) {
@@ -363,28 +385,38 @@ final class ScanReviewViewController: UIViewController {
         present(alert, animated: animated)
     }
 
+    /// Keeps the edited copy of a photo Rotate turned, turned the same way, so the Edited look
+    /// doesn't show the turned photo unedited while its copy is made again. Called before the
+    /// turned photo takes the original's place through `update`.
+    func turnEditedImage(of document: ScannedDocument, into turnedDocument: ScannedDocument, by turn: ScanPageTurn) {
+        guard let edited = editedImages[document.id], let turnedImage = ScanImageProcessing.turned(edited.image, by: turn) else {
+            return
+        }
+        editedImages[turnedDocument.id] = (turnedImage, edited.adjustments)
+    }
+
     private func displayedImage(for side: ScannedCardSide) -> UIImage {
-        isEnhanced ? enhancedOrScannedImage(of: side) : side.document.image
+        showsEdits ? editedOrScannedImage(of: side) : side.document.image
     }
 
-    private func enhancedOrScannedImage(of side: ScannedCardSide) -> UIImage {
-        enhancedImages[side.document.id]?.image ?? side.document.image
+    private func editedOrScannedImage(of side: ScannedCardSide) -> UIImage {
+        editedImages[side.document.id]?.image ?? side.document.image
     }
 
-    private func enhanceMissingImages() {
-        guard enhancesMissingImages else { return }
+    private func makeMissingEditedImages() {
+        guard editsMissingImages, adjustments.changesPhoto else { return }
         let adjustments = adjustments
-        let documents = scans.map(\.document).filter { enhancedImages[$0.id]?.adjustments != adjustments }
+        let documents = scans.map(\.document).filter { editedImages[$0.id]?.adjustments != adjustments }
         for document in documents {
             let image = document.image
             let id = document.id
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let enhancedImage = ScanImageProcessing.adjusted(image, with: adjustments)
+                let editedImage = ScanImageProcessing.adjusted(image, with: adjustments)
                 DispatchQueue.main.async {
-                    guard let self, let enhancedImage, self.isOnScreen(id), self.adjustments == adjustments else {
+                    guard let self, let editedImage, self.isOnScreen(id), self.adjustments == adjustments else {
                         return
                     }
-                    self.enhancedImages[id] = (enhancedImage, adjustments)
+                    self.editedImages[id] = (editedImage, adjustments)
                     self.updateImages()
                 }
             }
@@ -398,20 +430,20 @@ final class ScanReviewViewController: UIViewController {
     }
 
     @objc private func originalTapped() {
-        setEnhanced(false)
+        setShowsEdits(false)
     }
 
-    @objc private func enhancedTapped() {
-        setEnhanced(true)
+    @objc private func editedTapped() {
+        setShowsEdits(true)
     }
 
-    private func setEnhanced(_ isEnhanced: Bool) {
-        guard self.isEnhanced != isEnhanced else {
+    private func setShowsEdits(_ showsEdits: Bool) {
+        guard self.showsEdits != showsEdits else {
             return
         }
-        self.isEnhanced = isEnhanced
+        self.showsEdits = showsEdits
         updateImages()
-        didChangeEnhancement(self, isEnhanced)
+        didChangeShowsEdits(self, showsEdits)
     }
 
     @objc private func continueTapped() {
@@ -420,7 +452,7 @@ final class ScanReviewViewController: UIViewController {
 }
 
 extension ScanReviewViewController: ScanAdjustTransitionParticipant {
-    /// The photo Adjust opens on: the front, or the back when it is reviewed alone.
+    /// The photo Edit opens on: the front, or the back when it is reviewed alone.
     var transitionPhotoView: ScanCardImageView {
         front == nil ? backImageView : frontImageView
     }

@@ -211,6 +211,14 @@ enum ScanButton {
         button.set(\.heightAnchor, equalTo: isOutlined ? 30 : 52)
         return button
     }
+
+    /// A button showing its symbol alone, with its title for VoiceOver.
+    static func makeSymbolOnly(title: String, systemName: String, style: Style) -> UIButton {
+        let button = make(title: title, systemName: systemName, style: style)
+        button.configuration?.attributedTitle = nil
+        button.accessibilityLabel = title
+        return button
+    }
 }
 
 extension UINavigationItem {
@@ -297,32 +305,82 @@ final class ScanMissingSideView: UIView {
 }
 
 /// A section title with optional small buttons on the right, such as "Front · Crop · Retake".
+/// When the title and buttons don't fit one line, the buttons go under the title, on the right.
 final class ScanSectionHeaderView: UIView {
+    private static let spacing: CGFloat = 8
+    private static let lineHeight: CGFloat = 30
+
+    private let stack = UIStackView()
+    private let titleRow: UIStackView
+    private let buttons: [UIButton]
+    private var oneLineHeight: NSLayoutConstraint?
+
     /// - Parameter detail: Quieter text after the title, such as a count.
     init(title: String, detail: String? = nil, buttons: [UIButton]) {
-        super.init(frame: .zero)
+        self.buttons = buttons
         let label = UILabel()
         label.text = title
         label.font = .systemFont(ofSize: 15, weight: .semibold)
         label.textColor = AppPalette.primaryText
         label.accessibilityTraits = .header
-        var leadingViews: [UIView] = [label]
+        var titleViews: [UIView] = [label]
         if let detail {
             let detailLabel = UILabel()
             detailLabel.text = detail
             detailLabel.font = .systemFont(ofSize: 15)
             detailLabel.textColor = AppPalette.secondaryText
-            leadingViews.append(detailLabel)
+            titleViews.append(detailLabel)
         }
-        let stack = UIStackView(arrangedSubviews: leadingViews + [UIView()] + buttons)
-        stack.spacing = 8
+        titleRow = UIStackView(arrangedSubviews: titleViews)
+        titleRow.spacing = Self.spacing
+        titleRow.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        super.init(frame: .zero)
+
+        for button in buttons {
+            button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        let buttonsRow = UIStackView(arrangedSubviews: [UIView()] + buttons)
+        buttonsRow.spacing = Self.spacing
+        buttonsRow.alignment = .center
+        stack.addArrangedSubview(titleRow)
+        stack.addArrangedSubview(buttonsRow)
+        stack.spacing = Self.spacing
         stack.alignment = .center
         addSubview(stack)
         stack.pin()
-        set(\.heightAnchor, equalTo: 30)
+        oneLineHeight = set(\.heightAnchor, equalTo: Self.lineHeight)
     }
 
     required init?(coder: NSCoder) {
         fatalError("unimplemented")
+    }
+
+    /// The title, the space after it and the buttons with the spaces between them, the empty
+    /// view that pushes the buttons right taking a space of its own. A button's title wraps
+    /// when it is squeezed, so each is measured unbounded.
+    private var oneLineWidth: CGFloat {
+        let unbounded = CGSize(width: CGFloat.greatestFiniteMagnitude, height: Self.lineHeight)
+        let buttonsWidth = buttons.reduce(0) { width, button in
+            width + button.sizeThatFits(unbounded).width
+        }
+        return titleRow.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+            + Self.spacing * CGFloat(buttons.count + 1)
+            + buttonsWidth
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, !buttons.isEmpty else {
+            return
+        }
+        let axis: NSLayoutConstraint.Axis = oneLineWidth <= bounds.width ? .horizontal : .vertical
+        guard stack.axis != axis else {
+            return
+        }
+        stack.axis = axis
+        stack.alignment = axis == .horizontal ? .center : .fill
+        oneLineHeight?.isActive = axis == .horizontal
+        invalidateIntrinsicContentSize()
+        superview?.setNeedsLayout()
     }
 }

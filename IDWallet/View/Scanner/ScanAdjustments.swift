@@ -6,7 +6,7 @@
 import CoreImage
 import UIKit
 
-/// How a scanned photo is changed for its Enhanced look. Every amount but `enhance` and
+/// How a scanned photo is changed for its Edited look. Every amount but `enhance` and
 /// `sharpness` runs from -100 to 100 with 0 leaving the photo as it is; those two run from 0.
 struct ScanAdjustments: Equatable {
     /// The document enhancement, which evens out lighting and crisps contrast.
@@ -20,8 +20,13 @@ struct ScanAdjustments: Equatable {
     var isBlackAndWhite = false
     var sharpness: Double = 0
 
-    /// What a new scan gets before the user changes anything.
+    /// What turning Enhance on gives a photo with no other edits.
     static let automatic = ScanAdjustments(enhance: 80)
+
+    /// Whether any amount differs from the one that leaves the photo as it is.
+    var changesPhoto: Bool {
+        self != ScanAdjustments()
+    }
 }
 
 extension ScanImageProcessing {

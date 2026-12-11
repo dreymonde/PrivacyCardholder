@@ -25,6 +25,51 @@ struct ScannedDocument: Identifiable {
 
     /// Whether `image` was stretched to the proportions of its card or page.
     let usesCardProportions: Bool
+
+    /// The same cut with its photo turned, as a photo of its own.
+    func turned(by turn: ScanPageTurn) -> ScannedDocument? {
+        guard let turnedImage = ScanImageProcessing.turned(image, by: turn) else {
+            return nil
+        }
+        return ScannedDocument(image: turnedImage, originalImage: originalImage, quad: quad, usesCardProportions: usesCardProportions)
+    }
+}
+
+/// How far Rotate turned a page in review, in quarter turns counterclockwise.
+struct ScanPageTurn: Equatable {
+    /// From 0 to 3.
+    let quarterTurnsCounterclockwise: Int
+
+    init(quarterTurnsCounterclockwise: Int) {
+        self.quarterTurnsCounterclockwise = (quarterTurnsCounterclockwise % 4 + 4) % 4
+    }
+
+    static let none = ScanPageTurn(quarterTurnsCounterclockwise: 0)
+    static let quarterTurnCounterclockwise = ScanPageTurn(quarterTurnsCounterclockwise: 1)
+    static let halfTurn = ScanPageTurn(quarterTurnsCounterclockwise: 2)
+
+    static func + (first: ScanPageTurn, second: ScanPageTurn) -> ScanPageTurn {
+        ScanPageTurn(quarterTurnsCounterclockwise: first.quarterTurnsCounterclockwise + second.quarterTurnsCounterclockwise)
+    }
+
+    /// Upside down or not, with any quarter turn left out.
+    var upsideDownPart: ScanPageTurn {
+        quarterTurnsCounterclockwise >= 2 ? .halfTurn : .none
+    }
+
+    /// Whether the turn makes a lying page stand and a standing one lie.
+    var swapsSides: Bool {
+        quarterTurnsCounterclockwise % 2 == 1
+    }
+
+    fileprivate var orientation: CGImagePropertyOrientation {
+        switch quarterTurnsCounterclockwise {
+        case 1: .left
+        case 2: .down
+        case 3: .right
+        default: .up
+        }
+    }
 }
 
 enum ScanImageProcessing {
@@ -68,6 +113,19 @@ enum ScanImageProcessing {
         }
 
         return rendered(correctedImage)
+    }
+
+    /// The image turned, its pixels redrawn upright with nothing lost, so that its orientation
+    /// is `.up` like every other scan's.
+    static func turned(_ image: UIImage, by turn: ScanPageTurn) -> UIImage? {
+        guard turn != .none else {
+            return image
+        }
+        guard let ciImage = CIImage(image: image) else {
+            return nil
+        }
+        let upright = ciImage.oriented(CGImagePropertyOrientation(image.imageOrientation))
+        return rendered(movedToOrigin(upright.oriented(turn.orientation)))
     }
 
     private static func movedToOrigin(_ image: CIImage) -> CIImage {
